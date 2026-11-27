@@ -454,6 +454,7 @@ function describeCards(g) {
       const label = detail.key?.trim(), value = detail.value?.trim();
       if (label && value) details.push(value);
     }
+    if (o.details.note?.trim()) details.push(o.details.note.trim());
     return { key: objectCardKey(o.id), objectId: o.id, title: cap(title), name: nameOf(o), text: details.join('\n'), paragraphs: paragraph ? [paragraph] : [] };
   });
   cards.push({ key: environmentCardKey, title: 'World', text: detailLines(ENV_FIELDS, state.environment).join('\n'), paragraphs: environmentParts });

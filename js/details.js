@@ -19,6 +19,7 @@ export function detailList(o) {
     if (!blank(v) && String(v).trim() !== defaults[f.key]) list.push([f.label, String(v).trim()]);
   }
   for (const c of d.custom || []) if (!blank(c.key) && !blank(c.value)) list.push([c.key.trim(), c.value.trim()]);
+  if (!blank(d.note)) list.push(['Additional details', d.note.trim()]);
   return list;
 }
 export function detailCount(o) { return detailList(o).length; }

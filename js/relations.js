@@ -103,6 +103,8 @@ export function computeTuples() {
       const text = !v ? k : (!k || v.toLowerCase().includes(k.toLowerCase())) ? v : v + ' ' + k;
       push([camel(text), id], 'attributes', { objIds: oi, field: 'custom', text });
     }
+    const note = (d.note || '').trim();   // "Additional details" text box
+    if (note) push([camel(note), id], 'attributes', { objIds: oi, field: 'custom', text: note });
     // orientation: tilt of the root, direction the head/top points in the camera's view
     if (ori.kind !== 'upright') {
       const oriPush = (name, text, extra) => push([name, id], 'orientation', { objIds: oi, field: 'orientation', text, tilt: Math.round(ori.tilt), ...extra });
