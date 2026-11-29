@@ -41,7 +41,7 @@
       <div id="inset" title="Shot camera — click to frame the shot"><span>CAMERA</span><b class="inset-edit" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><em>Edit shot</em></b></div>
       <button id="btnBackEditor">← Back to editor <kbd>Esc</kbd></button>
       <div id="camHint">Two fingers, pinch or wheel to zoom · Ctrl + two fingers or middle mouse to orbit · Shift + two fingers or middle mouse to pan</div>
-      <div id="editBar"><button id="btnEditDone" class="primary">✓ Done <kbd>Esc</kbd></button></div>
+      <button id="btnEditDone" type="button" hidden>Done</button>
       <div id="help">
         <div id="helpPanel" hidden></div>
         <button id="btnHelp" data-tip="Show all shortcuts" data-key="?" aria-label="Controls" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9.5 14h5"/></svg></button>
@@ -84,7 +84,23 @@
       <div class="row"><button id="btnCamView" class="primary">Camera view</button><button id="btnCamReset">Reset camera</button></div>
     </section>
 
-    <section id="editSide" hidden></section>
+    <section id="editSide" aria-labelledby="postureTitle" hidden>
+      <div id="postureControls"></div>
+      <div id="bodyTracking" role="group" aria-labelledby="bodyTrackingTitle">
+        <h3 id="bodyTrackingTitle" class="sub">Live body tracking</h3>
+        <div class="row">
+          <button id="btnBodyTracking" type="button">Start body tracking</button>
+          <button id="btnCapturePose" type="button" hidden>Capture Pose</button>
+        </div>
+        <p id="bodyVoiceStatus" class="hint" role="status"></p>
+        <p id="bodyVoiceHeard" class="hint"></p>
+        <p id="bodyTrackingStatus" class="hint" role="status"></p>
+        <div id="bodyTrackingPreview" hidden>
+          <video autoplay muted playsinline aria-label="Live camera preview"></video>
+          <canvas aria-label="Detected body landmarks"></canvas>
+        </div>
+      </div>
+    </section>
     <section id="context"></section>
 
     <section id="imageSection">

@@ -15,6 +15,7 @@ import { addNamed, cancelPlacing, floorPoint, startPlacing } from './placement.j
 import './nav.js';
 import './easy-drag.js';
 import './pull-limb.js';
+import { recordDisplayedBodyPose } from './body-tracking.js';
 import './arrow-keys.js'; import './views.js';
 import './tooltips.js'; import './enter-next.js';
 import { showTab } from './side-tabs.js';
@@ -260,6 +261,7 @@ function frame() {
   if (takeDirty()) refreshDerived();
   placePivot();   // keep the gizmo on the centre of the selection
   render();
+  recordDisplayedBodyPose();
 }
 
 frame();

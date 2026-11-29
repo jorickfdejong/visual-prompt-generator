@@ -81,7 +81,6 @@ kbd { display: inline-block; background: transparent; border: 1px solid #fff; bo
 .swatch { width: 20px; height: 20px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
 .swatch.on { border-color: var(--accent); }
 .customRow { display: grid; grid-template-columns: 1fr 1fr auto; gap: 4px; margin-bottom: 4px; }
-.presetGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 
 /* ---------- viewport ---------- */
 #center { position: relative; display: grid; grid-template-rows: 1fr; min-width: 0; }
@@ -218,13 +217,6 @@ body.camview #help { display: none; }
 #inset:hover .inset-edit { background: var(--accent-2); color: #10161c; }
 #inset:hover .inset-edit em { max-width: 70px; margin-left: 5px; }
 
-#editBar {
-  position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%); display: none; z-index: 2;
-  background: rgba(29,31,35,.9); border: 1px solid var(--line); border-radius: 10px; padding: 6px;
-}
-#editBar button { padding: 7px 22px; font-size: 14px; }
-#editBar kbd { margin-left: 4px; color: inherit; border-color: currentColor; }
-body.editing #editBar { display: flex; }
 body.camview #inset { display: none; }
 
 

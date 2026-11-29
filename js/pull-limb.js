@@ -3,6 +3,7 @@ import { state } from './state.js';
 import { editCam, gizmoDragging, hitsRotationRing, raycaster, renderer, vp } from './scene.js';
 import { pickDot, rayFrom, selectJoint } from './selection.js';
 import { markDirty } from './prompt-panel.js';
+import { markCustomPosture } from './left-panel.js';
 
 /* =====================================================================
    PULLING LIMBS — direct posture editing: drag a dot and the limb that ends there follows the pointer (the elbow
@@ -61,6 +62,7 @@ window.addEventListener('pointermove', (e) => {
   joint.parent.getWorldQuaternion(parentQ);
   joint.quaternion.premultiply(parentQ).premultiply(turn).premultiply(parentQ.invert()).normalize();
   joint.updateWorldMatrix(false, true);
+  markCustomPosture(pull.o);
   markDirty();
 });
 function end(e) {

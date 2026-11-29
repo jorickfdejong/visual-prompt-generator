@@ -5,7 +5,7 @@ import { grid } from './room.js';
 import { camModel, shotCam } from './camera.js';
 import { TYPES } from './types.js';
 import { canStretch, scaleLimits, stretchSide } from './stretch.js';
-import { esc, renderContext, renderObjectList, syncTransformInputs } from './left-panel.js';
+import { esc, markCustomPosture, renderContext, renderObjectList, syncTransformInputs } from './left-panel.js';
 import { showTab } from './side-tabs.js';
 import { inputIcon } from './input-icons.js';
 import { markDirty } from './prompt-panel.js';
@@ -313,6 +313,7 @@ export function onGizmoChange(e) {
   const obj = e.target.object;
   if (!obj) return;
   if (obj === pivot) { applyGroupTransform(); if (e.target === rc) snapTurn(); else snapToFloor(); }
+  if (state.editing && obj === state.editing.joints[state.joint]) markCustomPosture(state.editing);
   markDirty();
   syncTransformInputs();
 }
@@ -414,15 +415,6 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   else if (hit.camera) selectCamera();
   else if (add) toggleInSelection(hit.obj);
   else selectObject(hit.obj);
-});
-renderer.domElement.addEventListener('dblclick', (e) => {
-  if (state.cameraView) return;
-  if (state.mode === 'edit' && pickJoint(e)) return;
-  const hit = pickCompose(e);
-  // the gizmo covers much of a selected doll: near it counts as on it
-  const sel = !hit && state.selected?.kind === 'obj' && state.selected.obj;
-  const near = sel && objsInBox(e.clientX, e.clientY, e.clientX, e.clientY).includes(sel) ? sel : null;
-  if (hit?.obj || near) enterEdit(hit?.obj || near);
 });
 
 // gizmo drags (the gizmo itself is created in scene.js)
