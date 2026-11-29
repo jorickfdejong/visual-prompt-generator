@@ -4,7 +4,7 @@ import { floor, orbit, scene } from './scene.js';
 import { imageStore, pickImage, rgbHex, withPixels } from './images.js';
 import { applyLight, applyRoom, PATTERNS } from './room.js';
 import { shotCam } from './camera.js';
-import { PELVIS_Y, POSES } from './mannequin.js';
+import { applyMannequinPose, POSES } from './mannequin.js';
 import { buildImageCard, IMG_H } from './image-card.js';
 import { TYPES } from './types.js';
 import { nextName, uniqueName } from './objects.js';
@@ -98,10 +98,12 @@ export function renderContext() {
   const editing = state.mode === 'edit';
   const side = $('#editSide');
   const sel = state.selected;
-  side.hidden = !editing;
+  const doll = sel?.kind === 'obj' && !sel.obj.hidden && TYPES[sel.obj.type].poseable ? sel.obj : null;
+  side.hidden = !doll;
   $('#camSection').hidden = editing || sel?.kind !== 'camera';
   renderTools();
-  if (editing) renderEditPanel(side); else side.innerHTML = '';   // the object's own panel stays below it
+  const postureControls = $('#postureControls');
+  if (doll) renderEditPanel(postureControls, doll); else postureControls.innerHTML = '';
   if (sel?.kind === 'camera') {
     el.innerHTML = `<p class="hint" style="margin-top:0">Move or rotate the camera with the gizmo or type exact values, or open <b>Camera view</b> to frame the shot by orbiting.</p>${transformHTML(sel)}`;
     bindTransformInputs(el);
@@ -117,7 +119,7 @@ export function renderContext() {
     const o = sel.obj;
     el.innerHTML = `${o.type === 'group' ? ungroupHTML(o) : ''}${transformHTML(sel)}
       ${o.type === 'image' ? imagePanelHTML(o) : ''}
-      ${detailsHTML(o)}`;
+      ${detailsHTML(o, { showPosture: !doll })}`;
     if (o.type === 'image') bindImagePanel(el, o);
     bindDetails(el, o);
   } else {
@@ -446,38 +448,31 @@ export function bindImagePanel(el, o) {
 }
 
 const DETAIL_POSES = ['Stand', 'T-pose', 'Sit', 'Walk', 'Point'];
+const postureLabel = (name) => name === 'Stand' ? 'default' : name;
 function posturePreset(o) {
-  return (!o.details.customPosture && DETAIL_POSES.find((name) => POSES[name].label === o.details.pose)) || 'Custom';
+  if (o.details.customPosture) return 'Custom';
+  if (!o.details.pose) return 'Stand';
+  return DETAIL_POSES.find((name) => POSES[name].label === o.details.pose) || 'Custom';
 }
-function postureField(objs, multiple = false) {
-  const preset = posturePreset(objs[0]);
-  const selected = objs.every((o) => posturePreset(o) === preset) ? preset : '';
-  const choices = multiple ? DETAIL_POSES : [...DETAIL_POSES, 'Custom'];
-  const placeholder = choices.includes(selected) ? '' : `<option value="" selected disabled>${selected || 'Mixed'}</option>`;
-  const options = choices.map((name) => `<option value="${name}" ${name === selected ? 'selected' : ''}>${name}</option>`).join('');
-  return `<div class="field"><label for="detailPosture">Posture${REQ}</label><select id="detailPosture" aria-required="true" ${multiple ? 'data-mk' : 'data-k'}="pose">${placeholder}${options}</select></div>`;
+
+function postureOptions(choices, selected) {
+  return choices.map((name) => `<label class="checkRow"><input type="radio" name="posturePreset" value="${name}" ${name === selected ? 'checked' : ''}>${postureLabel(name)}</label>`).join('');
 }
-function bindPosture(el, objs) {
-  el.querySelector('#detailPosture')?.addEventListener('change', (e) => {
-    const preset = e.target.value;
-    if (preset === 'Custom') {
-      const doll = objs[0];
-      doll.details.customPosture = true;
-      doll.details.pose = 'custom posture';
-      enterEdit(doll);
-    } else {
-      objs.forEach((o) => setPose(o, preset));
-      updateDetailCounts();
-    }
-    markDirty();
-  });
+
+export function markCustomPosture(doll) {
+  doll.details.customPosture = true;
+  doll.details.pose = 'custom posture';
+  if (state.editing === doll) {
+    const custom = $('#postureControls input[value="Custom"]');
+    if (custom) custom.checked = true;
+  }
 }
 
 // Details of one object. Fields come from the object's type.
-export function detailsHTML(o) {
+export function detailsHTML(o, { showPosture = true } = {}) {
   const d = o.details;
   const fields = panelFields(o).filter((f) => !f.asNoun).map((f) => {
-    if (f.key === 'pose') return postureField([o]);
+    if (f.key === 'pose') return showPosture ? `<div class="field"><span>Posture</span><span class="postureValue hint">${postureLabel(posturePreset(o))}</span></div>` : '';
     if (f.type === 'select') return `<div class="field"><label>${f.label}</label><select data-k="${f.key}">${f.options.map((v) => `<option value="${v}" ${d[f.key] === v ? 'selected' : ''}>${v || '—'}</option>`).join('')}</select></div>`;
     if (f.type === 'skin') return `<div class="field"><label>${f.label}</label><div><input type="text" data-k="skin" value="${esc(d.skin)}" placeholder="e.g. olive">
       <div class="swatches">${SKIN_TONES.map(([n, c]) => `<button class="swatch ${d.skin === n ? 'on' : ''}" data-skin="${n}" title="${n}" style="background:${c}"></button>`).join('')}</div></div></div>`;
@@ -534,13 +529,14 @@ function wireRowErrors(el, status, fresh) {
 }
 export function bindDetails(el, o) {
   const d = o.details;
-  bindPosture(el, [o]);
   const nameInput = el.querySelector('#objName');
   const applyName = () => {
     setName(o, nameInput.value);
     nameInput.value = d.name;
     const rowName = $('#objectList').querySelector(`li[data-obj="${CSS.escape(o.id)}"] .name`);
     if (rowName) rowName.textContent = d.name;
+    const postureName = $('#postureDollName');
+    if (postureName) postureName.textContent = d.name;
     updateDetailCounts();
   };
   nameInput.addEventListener('change', applyName);
@@ -553,7 +549,7 @@ export function bindDetails(el, o) {
   const fresh = d.custom.indexOf(freshEntry);
   freshEntry = null;
   const reveal = wireRowErrors(el, (i) => ({ k: !d.custom[i].key.trim(), v: !d.custom[i].value.trim() }), fresh);
-  el.querySelectorAll('[data-k]:not(#detailPosture)').forEach((inp) => {
+  el.querySelectorAll('[data-k]').forEach((inp) => {
     inp.addEventListener('input', () => {
       d[inp.dataset.k] = inp.value;
       if (inp.dataset.k === 'skin') el.querySelectorAll('.swatch').forEach((s) => s.classList.toggle('on', s.dataset.skin === inp.value));
@@ -581,7 +577,7 @@ export function multiDetails(objs) {
   const val = (o, k) => o.details[k] ?? '';
   const fields = defs.map((f) => {
     const vals = objs.map((o) => val(o, f.key)), same = vals.every((v) => v === vals[0]), cur = same ? vals[0] : '';
-    if (f.key === 'pose') return postureField(objs, true);
+    if (f.key === 'pose') return `<fieldset class="postureChoices"><legend>Posture</legend>${postureOptions(DETAIL_POSES, same ? posturePreset(objs[0]) : '')}<button type="button" id="applyGroupPosture">Submit</button></fieldset>`;
     if (f.type === 'select') return `<div class="field"><label>${f.label}</label><select data-mk="${f.key}">${same ? '' : '<option value="__mixed" disabled selected>Mixed</option>'}${f.options.map((v) => `<option value="${v}" ${same && cur === v ? 'selected' : ''}>${v || '—'}</option>`).join('')}</select></div>`;
     if (f.type === 'skin') return `<div class="field"><label>${f.label}</label><div><input type="text" data-mk="skin" value="${esc(cur)}" placeholder="${same ? 'e.g. olive' : 'Mixed'}">
       <div class="swatches">${SKIN_TONES.map(([n, c]) => `<button class="swatch ${same && cur === n ? 'on' : ''}" data-mskin="${n}" title="${n}" style="background:${c}"></button>`).join('')}</div></div></div>`;
@@ -611,10 +607,15 @@ export function multiDetails(objs) {
   // judge a row by its real entries: "Mixed" values that merely differ are fine
   const rowBad = (i) => [...rows[i].values()].some(incompleteDetail);
   const bind = (el) => {
-    bindPosture(el, objs);
+    el.querySelector('#applyGroupPosture')?.addEventListener('click', () => {
+      const chosen = el.querySelector('input[name="posturePreset"]:checked');
+      if (!chosen) return;
+      objs.forEach((o) => setPose(o, chosen.value));
+      markDirty(); updateDetailCounts();
+    });
     const fresh = rows.findIndex((m) => [...m.values()].includes(multiFocusEntry));
     const reveal = wireRowErrors(el, (i) => { const es = [...rows[i].values()]; return { k: es.some((e) => !e.key.trim()), v: es.some((e) => !e.value.trim()) }; }, fresh);
-    el.querySelectorAll('[data-mk]:not(#detailPosture)').forEach((inp) => inp.addEventListener('input', () => {
+    el.querySelectorAll('[data-mk]').forEach((inp) => inp.addEventListener('input', () => {
       if (inp.value === '__mixed') return;
       objs.forEach((o) => { o.details[inp.dataset.mk] = inp.value; });
       if (inp.dataset.mk === 'skin') el.querySelectorAll('[data-mskin]').forEach((s) => s.classList.toggle('on', s.dataset.mskin === inp.value));
@@ -662,37 +663,30 @@ export function multiDetails(objs) {
   return { html, bind };
 }
 
-// Edit mode (pose): only the articulation controls; name and details live in the object panel.
-export function renderEditPanel(el) {
-  const o = state.editing;
-  const presets = Object.keys(POSES).map((p) => `<button data-pose="${p}">${p}</button>`).join('');
-  el.innerHTML = `<h2>Changing posture of <span style="color:var(--accent);text-transform:none;letter-spacing:0">${esc(o.details.name)}</span></h2>
-    <h2 style="margin-top:12px">Presets</h2>
-    <div class="presetGrid">${presets}</div>
-    <div class="row"><button id="btnResetJoint" ${state.joint ? '' : 'disabled'}>Reset ${state.joint || 'joint'}</button><button id="btnMirror">Mirror L↔R</button><button id="btnResetPose">Reset posture</button></div>
-    <div class="field" style="margin-top:8px"><label>Hip height</label><input type="range" id="hipY" min="0.2" max="1.1" step="0.01" value="${o.joints.pelvis.position.y}"></div>
-    <p class="hint">${state.joint ? `Rotating <b>${state.joint}</b> — drag one of the three rings.` : 'Click an orange joint or a body part to show its rotation rings.'}</p>
-    <p class="hint">Drag a body part or orange dot to pose the doll directly.</p>
-    <p class="hint">Drag empty space or use the middle mouse button to orbit.</p>
-    <p class="hint">Press <kbd>Esc</kbd>, or click another object or empty space, to stop.</p>`;
-  el.querySelectorAll('[data-pose]').forEach((b) => { b.onclick = () => applyPose(o, b.dataset.pose); });
-  el.querySelector('#btnResetJoint').onclick = () => { if (state.joint) { o.joints[state.joint].rotation.set(0, 0, 0); markDirty(); } };
-  el.querySelector('#btnMirror').onclick = () => mirrorPose(o);
-  el.querySelector('#btnResetPose').onclick = () => { Object.values(o.joints).forEach((g) => g.rotation.set(0, 0, 0)); o.joints.pelvis.position.y = PELVIS_Y; markDirty(); renderContext(); };
-  el.querySelector('#hipY').addEventListener('input', (e) => { o.joints.pelvis.position.y = +e.target.value; markDirty(); });
+function renderEditPanel(el, o) {
+  const editing = state.editing === o;
+  const preset = posturePreset(o);
+  el.innerHTML = `<h2 id="postureTitle">Changing posture of <span id="postureDollName" style="color:var(--accent);text-transform:none;letter-spacing:0">${esc(o.details.name)}</span></h2>
+    ${editing ? `<fieldset class="postureChoices"><legend>Posture</legend>${postureOptions([...DETAIL_POSES, 'Custom'], preset)}</fieldset>` :
+      `<div class="field"><span>Posture</span><div class="row postureValueRow"><span class="postureValue hint">${postureLabel(preset)}</span><button id="btnEditPosture" class="icon" type="button" aria-label="Edit posture" title="Edit posture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/></svg></button></div></div>`}
+    <div class="row"><button id="btnMirror" type="button">Mirror L↔R</button><button id="btnResetPose" type="button">Reset posture</button>${editing ? '<button id="btnSubmitPosture" class="primary" type="button">Submit</button>' : ''}</div>`;
+  el.querySelector('#btnEditPosture')?.addEventListener('click', () => enterEdit(o));
+  el.querySelector('.postureChoices')?.addEventListener('change', ({ target }) => {
+    if (target.value === 'Custom') markCustomPosture(o);
+    else setPose(o, target.value);
+    markDirty();
+    updateDetailCounts();
+  });
+  el.querySelector('#btnSubmitPosture')?.addEventListener('click', () => exitEdit());
+  el.querySelector('#btnMirror').onclick = () => { mirrorPose(o); renderContext(); };
+  el.querySelector('#btnResetPose').onclick = () => { setPose(o, 'Stand'); markDirty(); renderContext(); updateDetailCounts(); };
 }
 
 function setPose(o, name) {
   const p = POSES[name];
-  Object.values(o.joints).forEach((g) => g.rotation.set(0, 0, 0));
-  for (const [j, r] of Object.entries(p.joints)) o.joints[j].rotation.set(r[0] * DEG, r[1] * DEG, r[2] * DEG);
-  o.joints.pelvis.position.y = p.pelvisY ?? PELVIS_Y;
+  applyMannequinPose(o.joints, p);
   o.details.pose = p.label;
   delete o.details.customPosture;
-}
-export function applyPose(o, name) {
-  setPose(o, name);
-  markDirty(); renderContext(); updateDetailCounts();
 }
 export function mirrorPose(o) {
   const saved = {};
@@ -702,5 +696,6 @@ export function mirrorPose(o) {
     const r = saved[src];
     o.joints[k].rotation.set(r.x, -r.y, -r.z);
   }
+  markCustomPosture(o);
   markDirty();
 }

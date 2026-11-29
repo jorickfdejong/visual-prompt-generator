@@ -170,10 +170,22 @@ body.dragging-obj #viewport canvas { cursor: grabbing !important; }
 #nameLayer div.sel input { width: 150px; padding: 2px 6px; pointer-events: auto; text-align: center; font-weight: 600; border-color: var(--accent); }
 
 /* change posture: big pill under the selected doll */
-#btnPose { position: absolute; left: 0; top: 0; z-index: 3; display: flex; align-items: center; height: 36px; padding: 0 14px;
+:is(#btnPose, #btnEditDone) { position: absolute; left: 0; top: 0; z-index: 3; display: flex; align-items: center; height: 36px; padding: 0 14px;
   border-radius: 18px; background: var(--accent); border: 1.5px solid #fff; color: #1d1f23; font-size: 12px; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
-#btnPose[hidden] { display: none; }
-#btnPose:hover:not(:disabled) { background: #f5b061; border-color: #fff; }
+:is(#btnPose, #btnEditDone)[hidden] { display: none; }
+.postureChoices { display: flex; flex-wrap: wrap; gap: 4px 12px; border: 0; padding: 0; margin: 0 0 8px; }
+.postureChoices legend { margin-bottom: 4px; }
+.postureValueRow { justify-content: space-between; margin: 0; }
+.postureValue { display: block; padding: 4px 0; }
+#btnEditPosture svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* Camera and landmarks are mirrored together, like a selfie preview. */
+#bodyTrackingPreview { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); transform: scaleX(-1); }
+#bodyTrackingPreview[hidden], #editSide[hidden] { display: none; }
+#bodyTrackingPreview video { display: block; width: 100%; }
+#bodyTrackingPreview canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#bodyTrackingStatus:empty, #bodyVoiceStatus:empty, #bodyVoiceHeard:empty,
+#btnCapturePose[hidden] { display: none; }
+:is(#btnPose, #btnEditDone):hover:not(:disabled) { background: #f5b061; border-color: #fff; }
 
 .simPill { align-self: flex-start; display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11px; font-style: normal; font-weight: 600;
   color: var(--accent-2); background: rgba(75,163,240,.14); border: 1px solid rgba(75,163,240,.5); }
@@ -213,15 +225,14 @@ body.dragging-obj #viewport canvas { cursor: grabbing !important; }
 body.panning #viewport canvas { cursor: move !important; }
 
 /* add / move / scale tools: a row at the bottom centre of the viewport (overrides the left column in styles.css) */
-#toolStrip, #editBar { --strip-bottom: 10px; }
+#toolStrip { --strip-bottom: 10px; }
 #toolStrip { top: auto; bottom: var(--strip-bottom); left: 50%; transform: translateX(-50%); flex-direction: row; }
 #toolStrip .tip { left: 50%; top: auto; bottom: calc(100% + 10px); transform: translateX(-50%); }
 #addDrop { top: auto; bottom: 50px; left: 0; max-height: calc(100vh - var(--strip-bottom) - 70px); }
-#editBar { bottom: calc(var(--strip-bottom) + 50px); }
 /* no room between the Easy / Pro toggle and the standard views: one row higher */
-@container viewport (max-width: 710px) { #toolStrip, #editBar { --strip-bottom: 52px; } }
+@container viewport (max-width: 710px) { #toolStrip { --strip-bottom: 52px; } }
 /* the standard views moved up too */
-@container viewport (max-width: 480px) { #toolStrip, #editBar { --strip-bottom: 90px; } }
+@container viewport (max-width: 480px) { #toolStrip { --strip-bottom: 90px; } }
 
 /* only the controls of the device in use (js/mouse-detect.js) */
 body.has-mouse .padOnly, body.has-pad .mouseOnly { display: none !important; }

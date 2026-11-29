@@ -29,6 +29,14 @@ export const POSES = {
   Point: { label: 'pointing', joints: { shoulderL: [0, 0, 8], shoulderR: [-90, 0, 0], head: [0, -5, 0] } },
 };
 
+export function applyMannequinPose(joints, pose) {
+  Object.values(joints).forEach((joint) => joint.rotation.set(0, 0, 0));
+  for (const [name, [x, y, z]] of Object.entries(pose.joints)) {
+    joints[name].rotation.set(...[x, y, z].map(THREE.MathUtils.degToRad));
+  }
+  joints.pelvis.position.y = pose.pelvisY ?? PELVIS_Y;
+}
+
 export const unitSphere = new THREE.SphereGeometry(1, 24, 16);
 export const capCache = {};
 export function capsule(r, len) {
@@ -97,5 +105,6 @@ export function createMannequin(accent) {
     setHelper(h);
     handles.push(h);
   }
+  applyMannequinPose(joints, POSES.Stand);
   return { root, joints, meshes, handles, mats: [wood, ball] };
 }
