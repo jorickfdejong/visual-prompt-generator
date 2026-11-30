@@ -11,6 +11,11 @@ export function showTab(name) {
   if (other) $('#sideBody').scrollTop = 0;   // another tab starts at the top
   for (const b of tabs) { const on = b.dataset.tab === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }
 }
+// the number of objects sits in the Objects tab instead of under a "Scene" heading (left-panel.js keeps #objCount up to date)
+const count = $('#objCount');
+count.closest('h2').remove();
+count.className = 'tabCount';
+$('#tabScene').append(count);
 tabs.forEach((b) => { b.onclick = () => { showTab(b.dataset.tab); b.blur(); }; });
 showTab('scene');
 // clicking an object in the view shows its panel (after the selection has been made)
