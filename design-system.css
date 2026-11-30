@@ -407,25 +407,32 @@ details.sec.transform[open] > summary .chev { transform: rotate(180deg); }
 #side .field.dhSkin .swatches { margin: 0; gap: 4px; flex-wrap: nowrap; }
 #side .field.dhSkin .swatch { width: 18px; height: 18px; border-width: 2px; flex: none; }
 .swatch.on { outline: 2px solid var(--ds-highlight); outline-offset: 1px; border-color: var(--ds-surface); }
-.dhPickSwatch { background: conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) !important; }
+/* colour picker dot (Figma: a soft rainbow) */
+.dhPickSwatch { position: relative; background: transparent !important; clip-path: circle(50%); }
+.dhPickSwatch.on { clip-path: none; }
+.dhPickSwatch::before { content: ""; position: absolute; inset: -6px; filter: blur(3px);
+  background: conic-gradient(#e0201a 0, #ee3f16 8%, #ff6128 15%, #fda206 25%, #ffed00 33%, #dff051 40%, #17ab70 49%, #1a8f9c 58%, #005aff 66%, #5c4ece 76%, #582c86 85%, #ff1b71 92%, #e0201a 100%); }
 .dhPickSwatch.on { background: var(--pick) !important; }
+.dhPickSwatch.on::before { display: none; }
 
-#dhPicker { position: fixed; z-index: 30; width: 264px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
-  background: var(--ds-surface); color: var(--ds-text); border-radius: var(--ds-radius-sm); box-shadow: var(--ds-float); font-size: 14px; }
+/* colour picker card (Figma "Color picker") */
+#dhPicker { position: fixed; z-index: 30; width: 264px; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 16px;
+  background: var(--ds-on-surface); color: var(--ds-text); border-radius: 8px; font-size: 14px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, .05), 0 10px 15px rgba(0, 0, 0, .1); }
 #dhPicker[hidden] { display: none; }
-#dhPicker header { display: flex; justify-content: space-between; align-items: center; font-size: 16px; }
-#dhPicker .dhPickClose { border: 0; background: none; padding: 2px 6px; font-size: 16px; color: var(--ds-text); }
-#dhPicker .dhSV { position: relative; height: 160px; border-radius: 6px; cursor: crosshair; touch-action: none;
+#dhPicker header { display: flex; justify-content: space-between; align-items: center; font-size: 16px; line-height: 22px; font-weight: 500; }
+#dhPicker .dhPickClose { border: 0; background: none; padding: 0; width: 20px; height: 20px; color: var(--ds-text); }
+#dhPicker .dhPickClose svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; display: block; }
+#dhPicker .dhSV { position: relative; height: 160px; border-radius: 4px; cursor: crosshair; touch-action: none;
   background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, var(--hue)); }
 #dhPicker .dhKnob { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 2px rgba(0,0,0,.6); pointer-events: none; }
-#dhPicker .dhHue { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 4px;
-  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
-#dhPicker .dhHue::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid #3b82f6; }
-#dhPicker .dhHue::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid #3b82f6; }
-#dhPicker .dhRecentTitle { color: var(--ds-text); }
-#dhPicker .dhRecent { display: grid; grid-template-columns: repeat(7, 24px); justify-content: space-between; row-gap: 10px; }
-#dhPicker .dhRecent button { width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 0; }
-#dhPicker .dhRecent button:hover { outline: 2px solid var(--ds-line-strong); outline-offset: 2px; }
+#dhPicker input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; margin: 0; border-radius: 100px; }
+#dhPicker .dhHue { background: linear-gradient(to right, #ff0000 5%, #ff8a00 16%, #ffe600 28%, #14ff00 39%, #00a3ff 49%, #0500ff 61%, #ad00ff 72%, #ff00c7 84%, #ff0000 95%); }
+#dhPicker .dhSat { background: linear-gradient(to right, var(--from, #ccc), var(--to, #4f46e5)); }
+#dhPicker input[type=range]::-webkit-slider-runnable-track { height: 8px; background: transparent; }
+#dhPicker input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 8px; height: 8px; margin-top: 0; border-radius: 50%; background: transparent;
+  border: 2px solid #fff; box-sizing: border-box; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+#dhPicker input[type=range]::-moz-range-thumb { width: 8px; height: 8px; border-radius: 50%; background: transparent; border: 2px solid #fff; box-sizing: border-box; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
 
 /* ---------- revision 3: Bright's production fixes ---------- */
 /* scene list: black / white icons, a red outlined "!" for missing details, hidden rows only change their eye */
@@ -443,7 +450,7 @@ details.sec.transform[open] > summary .chev { transform: rotate(180deg); }
   background: var(--ds-field, var(--ds-on-surface)); color: var(--ds-text); border: 1px solid transparent; border-radius: var(--ds-radius-sm);
   font: inherit; font-size: 15px; line-height: 1.4; }
 #context .dhNote textarea::placeholder { color: var(--ds-text-low); }
-#context .dhNote textarea:focus { outline: none; border-color: var(--ds-highlight); }
+#context .dhNote textarea:focus { outline: none; border-color: var(--ds-line-strong); }
 
 /* shot camera panel */
 .dhCamHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
@@ -460,7 +467,10 @@ details.sec.transform[open] > summary .chev { transform: rotate(180deg); }
 #camSection .field:has(#aspect) { grid-template-columns: 96px 1fr; align-items: center; }
 
 /* camera view: background follows the theme (rendering.js), text back button, shortcut row under the shot */
-body.camview #btnBackEditor { top: 24px; left: 24px; gap: 12px; background: none; border: 0; padding: 4px; font-size: 20px; color: var(--ds-text); }
+body.camview #btnBackEditor { top: 16px; left: 16px; height: 40px; gap: 8px; padding: 8px 16px; border: 0; border-radius: var(--ds-radius-sm);
+  background: none; font-size: 16px; line-height: 22px; font-weight: 500; color: var(--ds-text); }
+body.camview #btnBackEditor:hover { background: var(--ds-on-surface); }
+body.camview #btnBackEditor svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 body.camview #btnBackEditor kbd { display: none; }
 body.camview #camHint { left: 0; right: 0; bottom: auto; display: flex; justify-content: center; align-items: center; gap: 8px;
   font-size: 16px; font-weight: 400; color: var(--ds-text); }
@@ -475,3 +485,45 @@ body.camview #camHint kbd svg { width: 16px; height: 16px; color: currentColor; 
 /* shot camera: its hint text belongs to the camera block, the divider comes after it */
 #camSection:not([hidden]) { border-bottom: 0; padding-bottom: 0; }
 #camSection:not([hidden]) ~ #context > p.hint:first-child { margin: 0 -16px 16px !important; padding: 8px 16px 16px; border-bottom: 1px solid var(--ds-line); font-size: 13px; }
+
+/* ---------- welcome modal (Figma "Welcome to Dollhaus!"): pink carousel left, name + tool right ---------- */
+#navAsk { background: rgba(0, 0, 0, .7); }
+#navAsk .welcomeBox { width: min(960px, 100%); padding: 32px; display: grid; grid-template-columns: 512fr 352fr; gap: 32px; border: 0;
+  border-radius: var(--ds-radius-sm); background: var(--ds-surface); color: var(--ds-text); box-shadow: var(--ds-float);
+  max-height: calc(100vh - 48px); overflow: auto; box-sizing: border-box; }
+.welcomeArt { position: relative; background: #fecceb; border-radius: 8px; min-height: 535px; overflow: hidden; }
+.welcomeSlide { position: absolute; inset: 0; opacity: 0; transition: opacity .4s; background: center / cover no-repeat; }
+.welcomeSlide.on { opacity: 1; }
+.welcomeDots { position: absolute; left: 0; right: 0; bottom: 20px; display: flex; justify-content: center; gap: 12px; }
+#navAsk .welcomeDots button { width: 8px; height: 8px; min-width: 0; padding: 0; border: 0; border-radius: 999px; background: #48494a; transition: width .2s; }
+#navAsk .welcomeDots button.on { width: 24px; background: #ffffff; }
+.welcomeBody { display: flex; flex-direction: column; justify-content: center; gap: 32px; min-width: 0; }
+.welcomeHead { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.welcomeBird { width: 77px; height: 56px; margin-bottom: 24px; }
+#navAsk .welcomeHead h1 { margin: 0 0 8px; font-size: 28px; line-height: 36px; font-weight: 500; color: var(--ds-text); }
+#navAsk .welcomeHead p { margin: 0; font-size: 14px; line-height: 18px; color: var(--ds-text); }
+.welcomeFields { display: flex; flex-direction: column; gap: 20px; }
+.welcomeField { display: flex; flex-direction: column; gap: 8px; }
+.welcomeField > span { margin-bottom: 4px; }
+.welcomeField > label, .welcomeField > span { font-size: 16px; line-height: 22px; font-weight: 500; color: var(--ds-text); }
+/* the same look as the side panel's text fields */
+#navAsk #wizName { height: 48px; box-sizing: border-box; padding: 0 14px; font-size: 15px; border-radius: var(--ds-radius-sm);
+  background: var(--ds-field); color: var(--ds-text); border: 1px solid transparent; }
+#navAsk #wizName:focus { outline: none; border-color: var(--ds-line-strong); }
+#navAsk .navAskOpts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+#navAsk .navAskOpts button { height: 78px; padding: 12px; gap: 8px; flex-direction: column; justify-content: center; border-radius: var(--ds-radius-sm);
+  background: transparent; border: 1px solid var(--ds-line); color: var(--ds-text); }
+#navAsk .navAskOpts button b { font-size: 16px; line-height: 22px; font-weight: 500; }
+#navAsk .navAskOpts button img { width: 24px; height: 24px; }
+#navAsk .navAskOpts button:hover { background: var(--ds-on-surface); border-color: var(--ds-line); }
+#navAsk .navAskOpts button.on, #navAsk .navAskOpts button.on:hover { background: var(--ds-selected); border-color: transparent; color: var(--ds-on-selected); }
+#navAsk .navAskOpts button:focus-visible { outline: 2px solid var(--ds-highlight); outline-offset: 2px; }
+#navAsk .navAskOpts button:focus:not(:focus-visible) { outline: none; }
+#navAsk #wizGo { width: 100%; height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: var(--ds-radius-sm);
+  background: var(--ds-highlight); color: var(--ds-on-highlight); font-size: 16px; line-height: 22px; font-weight: 500; }
+#navAsk #wizGo svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 800px) {
+  #navAsk .welcomeBox { width: min(440px, 100%); grid-template-columns: 1fr; padding: 24px 20px; }
+  .welcomeArt { display: none; }
+  #navAsk .navAskOpts { gap: 8px; }
+}

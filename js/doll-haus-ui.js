@@ -199,22 +199,19 @@ function skinPickers() {
 skinPickers();
 new MutationObserver(skinPickers).observe($('#sideBody'), { childList: true, subtree: true });
 
-/* ---------- colour picker card (Figma "Color picker"): saturation / brightness square, hue bar, recent colours ---------- */
-const RECENT_KEY = 'dollhaus-recent-colours';
-const DEFAULT_RECENT = ['#ef4444', '#f97316', '#facc15', '#4ade80', '#2dd4bf', '#3b82f6', '#6366f1', '#ec4899', '#f43f5e', '#d946ef', '#8b5cf6', '#0ea5e9', '#10b981', '#84cc16'];
-let recent = DEFAULT_RECENT;
-try { const r = JSON.parse(localStorage.getItem(RECENT_KEY)); if (Array.isArray(r) && r.length) recent = r.slice(0, 14); } catch { /* defaults */ }
+/* ---------- colour picker card (Figma "Color picker"): saturation / brightness square, hue bar, saturation bar ---------- */
+const CROSS = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>';
 const picker = document.createElement('div');
 picker.id = 'dhPicker';
 picker.hidden = true;
 picker.setAttribute('role', 'dialog');
 picker.setAttribute('aria-label', 'Color picker');
-picker.innerHTML = `<header><span>Color picker</span><button type="button" class="dhPickClose" aria-label="Close">✕</button></header>
+picker.innerHTML = `<header><span>Color picker</span><button type="button" class="dhPickClose" aria-label="Close">${CROSS}</button></header>
   <div class="dhSV"><span class="dhKnob"></span></div>
   <input type="range" class="dhHue" min="0" max="360" step="1" aria-label="Hue">
-  <div class="dhRecentTitle">Recent colors:</div><div class="dhRecent"></div>`;
+  <input type="range" class="dhSat" min="0" max="100" step="1" aria-label="Saturation">`;
 document.body.append(picker);
-const sv = picker.querySelector('.dhSV'), knob = picker.querySelector('.dhKnob'), hueIn = picker.querySelector('.dhHue');
+const sv = picker.querySelector('.dhSV'), knob = picker.querySelector('.dhKnob'), hueIn = picker.querySelector('.dhHue'), satIn = picker.querySelector('.dhSat');
 let hsv = [0, 0, 1], onPick = null;
 const hsv2hex = (h, s, v) => {
   const f = (n) => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
@@ -230,15 +227,12 @@ function drawPicker() {
   sv.style.setProperty('--hue', `hsl(${hsv[0]} 100% 50%)`);
   knob.style.left = `${hsv[1] * 100}%`; knob.style.top = `${(1 - hsv[2]) * 100}%`;
   hueIn.value = hsv[0];
-  picker.querySelector('.dhRecent').innerHTML = recent.map((c) => `<button type="button" style="background:${c}" data-c="${c}" aria-label="${c}"></button>`).join('');
+  satIn.value = Math.round(hsv[1] * 100);
+  // the saturation bar runs from grey to the full colour at this hue and brightness
+  satIn.style.setProperty('--from', hsv2hex(hsv[0], 0, hsv[2]));
+  satIn.style.setProperty('--to', hsv2hex(hsv[0], 1, hsv[2]));
 }
-function pick(c, remember) {
-  onPick?.(c);
-  if (remember) {
-    recent = [c, ...recent.filter((x) => x !== c)].slice(0, 14);
-    try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent)); } catch { /* not remembered */ }
-  }
-}
+const pick = (c) => onPick?.(c);
 function openPicker(anchor, hex, cb) {
   onPick = cb; hsv = hex2hsv(hex);
   picker.hidden = false; drawPicker();
@@ -251,14 +245,12 @@ function svAt(e) {
   const r = sv.getBoundingClientRect();
   hsv[1] = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
   hsv[2] = 1 - Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
-  drawPicker(); pick(hsv2hex(...hsv), false);
+  drawPicker(); pick(hsv2hex(...hsv));
 }
 sv.addEventListener('pointerdown', (e) => { sv.setPointerCapture(e.pointerId); svAt(e); });
 sv.addEventListener('pointermove', (e) => { if (sv.hasPointerCapture(e.pointerId)) svAt(e); });
-sv.addEventListener('pointerup', () => pick(hsv2hex(...hsv), true));
-hueIn.addEventListener('input', () => { hsv[0] = +hueIn.value; drawPicker(); pick(hsv2hex(...hsv), false); });
-hueIn.addEventListener('change', () => pick(hsv2hex(...hsv), true));
-picker.querySelector('.dhRecent').addEventListener('click', (e) => { const c = e.target.dataset?.c; if (c) { hsv = hex2hsv(c); drawPicker(); pick(c, true); } });
+hueIn.addEventListener('input', () => { hsv[0] = +hueIn.value; drawPicker(); pick(hsv2hex(...hsv)); });
+satIn.addEventListener('input', () => { hsv[1] = +satIn.value / 100; drawPicker(); pick(hsv2hex(...hsv)); });
 picker.querySelector('.dhPickClose').onclick = closePicker;
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#dhPicker, .dhPickSwatch')) closePicker(); });
 picker.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); closePicker(); } });
@@ -299,6 +291,10 @@ camHead.append(camTitle, btnReset);
 btnReset.innerHTML = `${ICON.refresh}Reset camera`;
 
 /* ---------- camera view: the shortcut row sits under the shot (same frame maths as rendering.js) ---------- */
+// back button: an arrow icon instead of the "←" character
+const btnBack = $('#btnBackEditor');
+const backText = [...btnBack.childNodes].find((n) => n.nodeType === 3 && n.textContent.includes('Back'));
+if (backText) { backText.textContent = 'Back to editor'; btnBack.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3.5M8 3.5 3.5 8 8 12.5"/></svg>'); }
 const camHint = $('#camHint');
 // each mouse / trackpad icon goes inside its key pill, after the word
 camHint.querySelectorAll('kbd').forEach((k) => { const ic = k.previousElementSibling; if (ic?.tagName === 'svg') k.append(ic); });
