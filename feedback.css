@@ -175,16 +175,19 @@ body.dragging-obj #viewport canvas { cursor: grabbing !important; }
 :is(#btnPose, #btnEditDone)[hidden] { display: none; }
 .postureChoices { display: flex; flex-wrap: wrap; gap: 4px 12px; border: 0; padding: 0; margin: 0 0 8px; }
 .postureChoices legend { margin-bottom: 4px; }
+.postureChoicesLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .postureValueRow { justify-content: space-between; margin: 0; }
 .postureValue { display: block; padding: 4px 0; }
-#btnEditPosture svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.postureActions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.postureActions > .icon { display: grid; place-items: center; }
+.postureActions svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 /* Camera and landmarks are mirrored together, like a selfie preview. */
+#btnBodyTracking { min-height: 44px; padding: 8px 16px; font-size: 14px; flex: 1 1 auto; }
 #bodyTrackingPreview { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); transform: scaleX(-1); }
 #bodyTrackingPreview[hidden], #editSide[hidden] { display: none; }
 #bodyTrackingPreview video { display: block; width: 100%; }
 #bodyTrackingPreview canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#bodyTrackingStatus:empty, #bodyVoiceStatus:empty, #bodyVoiceHeard:empty,
-#btnCapturePose[hidden] { display: none; }
+#bodyTrackingStatus:empty, #bodyVoiceStatus:empty, #bodyVoiceHeard:empty { display: none; }
 :is(#btnPose, #btnEditDone):hover:not(:disabled) { background: #f5b061; border-color: #fff; }
 
 .simPill { align-self: flex-start; display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11px; font-style: normal; font-weight: 600;

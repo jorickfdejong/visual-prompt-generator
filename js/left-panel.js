@@ -465,6 +465,8 @@ export function markCustomPosture(doll) {
   if (state.editing === doll) {
     const custom = $('#postureControls input[value="Custom"]');
     if (custom) custom.checked = true;
+    const value = $('#postureControls .postureValue');
+    if (value && value.textContent !== 'Custom') value.textContent = 'Custom';
   }
 }
 
@@ -666,14 +668,20 @@ export function multiDetails(objs) {
 function renderEditPanel(el, o) {
   const editing = state.editing === o;
   const preset = posturePreset(o);
+  const actions = `<div class="postureActions">
+    <button id="btnMirror" class="icon" type="button" aria-label="Mirror left to right" title="Mirror left to right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M9 6l-6 12h6zM15 6l6 12h-6z"/></svg></button>
+    <button id="btnResetPose" class="icon" type="button" aria-label="Reset posture" title="Reset posture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 5v7h7"/></svg></button>
+    ${editing ? '<button id="btnSubmitPosture" class="icon primary" type="button" aria-label="Submit posture" title="Submit posture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>' :
+      '<button id="btnEditPosture" class="icon" type="button" aria-label="Edit posture" title="Edit posture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/></svg></button>'}
+  </div>`;
   el.innerHTML = `<h2 id="postureTitle">Changing posture of <span id="postureDollName" style="color:var(--accent);text-transform:none;letter-spacing:0">${esc(o.details.name)}</span></h2>
-    ${editing ? `<fieldset class="postureChoices"><legend>Posture</legend>${postureOptions([...DETAIL_POSES, 'Custom'], preset)}</fieldset>` :
-      `<div class="field"><span>Posture</span><div class="row postureValueRow"><span class="postureValue hint">${postureLabel(preset)}</span><button id="btnEditPosture" class="icon" type="button" aria-label="Edit posture" title="Edit posture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/></svg></button></div></div>`}
-    <div class="row"><button id="btnMirror" type="button">Mirror L↔R</button><button id="btnResetPose" type="button">Reset posture</button>${editing ? '<button id="btnSubmitPosture" class="primary" type="button">Submit</button>' : ''}</div>`;
+    <div class="field"><span>Posture</span><div class="row postureValueRow"><span class="postureValue hint">${postureLabel(preset)}</span>${actions}</div></div>
+    ${editing ? `<fieldset class="postureChoices"><legend class="postureChoicesLabel">Posture presets</legend>${postureOptions([...DETAIL_POSES, 'Custom'], preset)}</fieldset>` : ''}`;
   el.querySelector('#btnEditPosture')?.addEventListener('click', () => enterEdit(o));
   el.querySelector('.postureChoices')?.addEventListener('change', ({ target }) => {
     if (target.value === 'Custom') markCustomPosture(o);
     else setPose(o, target.value);
+    el.querySelector('.postureValue').textContent = postureLabel(posturePreset(o));
     markDirty();
     updateDetailCounts();
   });
