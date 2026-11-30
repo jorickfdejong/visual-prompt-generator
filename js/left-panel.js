@@ -33,7 +33,7 @@ export function renderObjectList() {
     if (selObjs().includes(o)) li.classList.add('selected');
     if (o.hidden) li.classList.add('hidden-obj');
     li.dataset.obj = o.id;
-    li.innerHTML = `${objectIcon(o)}<span class="nameCol"><span class="name" title="Double-click to rename">${esc(o.details.name)}</span><span class="detailCount">${detailCountText(o)}</span></span>
+    li.innerHTML = `${objectIcon(o)}<span class="nameCol"><span class="name" title="Double-click to rename">${esc(o.details.name)}</span><span class="detailCount" title="${detailCountTitle(o)}">${detailCount(o)}</span></span>
       <button class="icon eye" data-act="eye" title="${o.hidden ? 'Show' : 'Hide'}">${o.hidden ? '◌' : '👁'}</button>`;
     li.addEventListener('click', (e) => {
       const act = e.target.closest('button')?.dataset.act;
@@ -60,16 +60,16 @@ function selectRange(o, add) {
   const range = state.objects.slice(Math.min(a, b), Math.max(a, b) + 1);
   selectMany(add ? [...cur, ...range] : range);
 }
-function detailCountText(o) {
+function detailCountTitle(o) {   // the badge shows only the number; this says what it means
   const n = detailCount(o);
-  return n ? `${n} detail${n === 1 ? '' : 's'}` : 'no details';
+  return n ? `${n} detail${n === 1 ? '' : 's'}` : 'No details';
 }
 // Refresh the "n details" pills in the object list without re-rendering it
 export function updateDetailCounts() {
   document.querySelectorAll('#objectList li[data-obj]').forEach((li) => {
     const o = state.objects.find((x) => String(x.id) === li.dataset.obj);
     const pill = li.querySelector('.detailCount');
-    if (o && pill) { const t = detailCountText(o); if (pill.textContent !== t) pill.textContent = t; }
+    if (o && pill) { const t = String(detailCount(o)); if (pill.textContent !== t) { pill.textContent = t; pill.title = detailCountTitle(o); } }
   });
 }
 export function startRename(li, o) {

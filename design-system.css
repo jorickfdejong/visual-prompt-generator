@@ -446,9 +446,7 @@ details.sec.transform[open] > summary .chev { transform: rotate(180deg); }
 #dhPicker input[type=range]::-moz-range-thumb { width: 8px; height: 8px; border-radius: 50%; background: transparent; border: 2px solid #fff; box-sizing: border-box; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
 
 /* ---------- revision 3: Bright's production fixes ---------- */
-/* scene list: black / white icons, a red outlined "!" for missing details, hidden rows only change their eye */
-#objectList .objIcon { color: var(--ds-text) !important; }
-#objectList li.selected .objIcon { color: var(--ds-on-selected) !important; }
+/* scene list: icons in the object's colour, a red outlined "!" for missing details, hidden rows only change their eye */
 #objectList li.hidden-obj .name { opacity: 1; text-decoration: none; }
 .camRow, #objectList li { min-height: 64px; }
 #objectList { display: flex; flex-direction: column; gap: 4px; }
@@ -817,3 +815,124 @@ body.bodyTrackingOn #editSide #bodyTracking > .row { display: none !important; }
 /* a microphone problem replaces the "Listening for capture…" line */
 #editSide .bodyTimer #bodyVoiceStatus { margin: -2px 2px 0; font-size: 12px; line-height: 16px; color: var(--ds-text-low); }
 #editSide .bodyTimer #bodyVoiceStatus:not(:empty) + #bodyVoiceHeard:empty { display: none; }
+
+/* object list: the number of details as a small light grey circle right after the name, and lower rows */
+.camRow, #objectList li { min-height: 36px; padding-top: 2px; padding-bottom: 2px; align-items: center; }
+#objectList .objIcon, .dhCamIcon, .dhCamIcon svg { width: 18px; height: 18px; flex: none; display: block; }
+.dhCamIcon { display: grid; place-items: center; }
+#objectList .eye { width: 28px; height: 28px; align-self: center; }
+#objectList .eye::before { width: 16px; height: 16px; }
+.camRow .name, #objectList .nameCol .name { line-height: 20px; }
+#objectList .nameCol { flex-direction: row; align-items: center; gap: 8px; }
+#objectList .nameCol .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#objectList .detailCount, #objectList li.selected .detailCount { flex: none; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px;
+  border-radius: 999px; background: var(--ds-on-surface); color: var(--ds-text-low); font-size: 11px; line-height: 1; font-weight: 600; opacity: 1; box-sizing: border-box; }
+#objectList li.selected .detailCount { background: rgba(0, 0, 0, .08); color: inherit; }
+html[data-theme=dark] #objectList li.selected .detailCount { background: rgba(255, 255, 255, .14); }
+html[data-theme=dark] #objectList .detailCount { background: rgba(255, 255, 255, .16); color: var(--ds-text); }
+/* compact rows: 30px high, 16px icons, everything on one centre line */
+.camRow, #objectList li { min-height: 30px; padding-top: 0; padding-bottom: 0; gap: 8px; }
+#objectList .objIcon, .dhCamIcon, .dhCamIcon svg { width: 16px; height: 16px; }
+#objectList .eye { width: 24px; height: 24px; }
+#objectList .eye::before { width: 14px; height: 14px; }
+#objectList .detailCount, #objectList li.selected .detailCount { min-width: 18px; height: 18px; padding: 0 5px; font-size: 10.5px; }
+.camRow .name, #objectList .nameCol .name { font-size: 13px; line-height: 18px; }
+/* the camera and object list scroll together, showing the camera and 7.5 objects
+   (16px padding + 8 rows of 30px with 4px between + half a row to hint there is more) */
+#outliner { max-height: 303px; overflow-y: auto; overscroll-behavior: contain; }
+/* object count in the Objects tab: the same light grey circle as the detail counts */
+#tabs .tabCount { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; box-sizing: border-box; vertical-align: 2px;
+  border-radius: 999px; background: var(--ds-on-surface); color: var(--ds-text-low); font-size: 10.5px; line-height: 1; font-weight: 600; }
+html[data-theme=dark] #tabs .tabCount { background: rgba(255, 255, 255, .16); color: var(--ds-text); }
+#tabs .tabCount:empty { display: none; }
+/* the tab count is just the number, no circle */
+#tabs .tabCount, html[data-theme=dark] #tabs .tabCount { display: inline; min-width: 0; height: auto; margin-left: 4px; padding: 0; background: none; border-radius: 0;
+  color: var(--ds-text-low); font-size: inherit; font-weight: inherit; vertical-align: baseline; }
+/* detail counts are just the number after the name, no circle */
+#objectList .detailCount, #objectList li.selected .detailCount, html[data-theme=dark] #objectList .detailCount, html[data-theme=dark] #objectList li.selected .detailCount {
+  display: inline; min-width: 0; height: auto; padding: 0; background: none; border-radius: 0; color: var(--ds-text-low); font-size: 13px; line-height: 18px; font-weight: 400; }
+#objectList li.selected .detailCount { color: inherit; opacity: .7; }
+#objectList li.selected .detailCount, html[data-theme=dark] #objectList li.selected .detailCount { color: var(--ds-on-selected); opacity: .6; }
+/* eye button: only the drawn icon takes space (the hidden 👁 text no longer adds an invisible row), so it sits on the row's centre line */
+#objectList .eye { display: flex; align-items: center; justify-content: center; line-height: 0; }
+
+/* scrollbars everywhere: no arrow buttons, a rounded track with a rounded thumb */
+* { scrollbar-color: auto !important; scrollbar-width: auto !important; }   /* let the styled scrollbar below apply in Chrome / Edge / Safari */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-track { background: var(--ds-on-surface); background-clip: padding-box; border: 3px solid transparent; border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: var(--ds-text-low); background-clip: padding-box; border: 3px solid transparent; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--ds-text); }
+::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) {   /* Firefox: thin rounded scrollbar in the same colours */
+  * { scrollbar-width: thin !important; scrollbar-color: var(--ds-text-low) transparent !important; }
+}
+/* scrollbars stay hidden until you hover over (or scroll in) the area; the space stays reserved so nothing shifts */
+::-webkit-scrollbar-track, ::-webkit-scrollbar-thumb { background-color: transparent; }
+:hover::-webkit-scrollbar-track { background-color: var(--ds-on-surface); }
+:hover::-webkit-scrollbar-thumb { background-color: var(--ds-text-low); }
+:hover::-webkit-scrollbar-thumb:hover { background-color: var(--ds-text); }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-color: transparent transparent !important; }
+  :hover { scrollbar-color: var(--ds-text-low) transparent !important; }
+}
+/* slimmer, darker scrollbars: 8px wide, a faint track and a dim thumb (still only on hover) */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-thumb { border-width: 2px; }
+:hover::-webkit-scrollbar-track { background-color: rgba(0, 0, 0, .05); }
+:hover::-webkit-scrollbar-thumb { background-color: rgba(0, 0, 0, .3); }
+:hover::-webkit-scrollbar-thumb:hover { background-color: rgba(0, 0, 0, .45); }
+html[data-theme=dark] :hover::-webkit-scrollbar-track { background-color: rgba(255, 255, 255, .04); }
+html[data-theme=dark] :hover::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, .18); }
+html[data-theme=dark] :hover::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, .3); }
+@supports not selector(::-webkit-scrollbar) {
+  :hover { scrollbar-color: rgba(128, 128, 128, .45) transparent !important; }
+}
+/* the dot between the logo and the file name in the brand pink (the menu icon keeps its normal colour) */
+.dhBrand::after { background: var(--ds-highlight); }
+/* the file menu keeps one width, however long the file name in the top bar is */
+#fileDrop { width: 250px; }
+/* ---------- generate prompt wizard: the steps centred on the title line, thin dividers between the parts ---------- */
+#exportModal .modalBox { position: relative; }
+#exportModal .modalBox > header { min-height: 72px; padding: 0 20px; border-bottom: 1px solid var(--ds-line); }
+#exportModal .modalBox > footer { padding: 14px 20px; border-top: 1px solid var(--ds-line); }
+.wizSteps { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 72px; justify-content: center; align-items: center; gap: 0; padding: 0; border: 0; overflow: visible; }
+.wizSteps li { flex: none; }
+.wizSteps li + li::before { flex: 0 0 56px; height: 2px; margin: 0 10px; border-radius: 1px; background: var(--ds-line); }
+.wizSteps li.done + li::before, .wizSteps li.done::before { background: var(--ds-highlight); }
+.wizSteps button { flex: none; gap: 8px; padding: 5px 14px 5px 5px; border-radius: var(--ds-radius-round); font: 600 13px var(--ds-font); color: var(--ds-text-low); }
+.wizSteps button:hover:not(:disabled) { background: var(--ds-on-surface); color: var(--ds-text); }
+.wizSteps button:disabled { opacity: 1; color: var(--ds-text-disabled); }
+.wizSteps .stepNum { width: 26px; height: 26px; font-size: 12px; font-weight: 700; background: var(--ds-on-surface); color: var(--ds-text-low); border: 0; }
+.wizSteps button:disabled .stepNum { color: var(--ds-text-disabled); }
+.wizSteps li.current button { color: var(--ds-text); }
+.wizSteps li.current .stepNum { background: var(--ds-highlight); color: var(--ds-on-highlight); }
+/* a finished step shows a pink tick instead of its number */
+.wizSteps li.done .stepNum { background: var(--ds-highlight-low); color: var(--ds-highlight); font-size: 0; }
+.wizSteps li.done .stepNum::before { content: '✓'; font-size: 13px; }
+.wizSteps li.done button { color: var(--ds-text); }
+#exportModal .wizPage[data-step="1"] > .wizIntro { padding: 14px 20px 0; }
+#exportModal .wizPage[data-step="1"] > section, #exportModal .wizPage[data-step="1"] > details { border-bottom-color: var(--ds-line); padding-left: 20px; padding-right: 20px; }
+#exportModal #exportShot { padding-left: 6px; padding-right: 6px; }   /* its heading has its own 14px padding */
+/* wizard Back / Next: primary small from the Figma button component (40px, Body5 medium 16/22) */
+#exportModal .wizNav #wizNext, #exportModal .wizNav #wizPrev { height: 40px; min-width: 128px; padding: 0 20px; border-radius: var(--ds-radius-sm); font-size: 16px; line-height: 22px; font-weight: 500; }
+/* each step: the number on top, its name underneath; the lines between steps run through the middle of the numbers */
+.wizSteps li { align-items: center; }
+.wizSteps button { flex-direction: column; gap: 6px; padding: 6px 10px; border-radius: var(--ds-radius-sm); }
+.wizSteps li + li::before { margin: -24px 2px 0; }   /* level with the middle of the numbers */
+/* "Not very detailed yet": a soft pink hint instead of a loud pink badge */
+.promptCard .promptCardFew { background: var(--ds-highlight-low); color: var(--ds-highlight); font-weight: 500; }
+.promptCardFew::before { background: var(--ds-highlight); color: var(--ds-surface); }
+/* the three file cards on the Download step: white cards with pink file icons instead of grey */
+.flowFiles li { background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-sm); box-shadow: var(--ds-raised); color: var(--ds-text); font-size: 12px; font-weight: 500; padding: 12px 8px 10px; }
+.fileIcon .sheet { fill: var(--ds-highlight-low); }
+.fileIcon .fold { fill: #fbb3dc; }
+.fileIcon .pic { fill: var(--ds-surface); }
+.fileIcon .glyph { fill: var(--ds-highlight); }
+.fileIcon .lines { stroke: var(--ds-highlight); }
+/* Figtree digits sit a little high in their line, so nudge them to the true middle of the circle */
+.wizSteps .stepNum { line-height: 1; padding-top: 1px; box-sizing: border-box; }
+/* the wizard title as a stylebook heading (20/24 bold) */
+#exportModal #exportTitle { font-size: 20px; line-height: 24px; font-weight: 700; }
+/* the object count next to the Objects tab: small and quiet */
+#tabs .tabCount { font-size: 13px; font-weight: 500; }
