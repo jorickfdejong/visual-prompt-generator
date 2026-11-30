@@ -17,7 +17,7 @@ export function listenForCapture({ capture, poseAt, status, heard, language }) {
   try {
     recognition = new Recognition();
   } catch {
-    status('Voice capture could not start. Use Capture Pose instead.');
+    status('Voice capture could not start. Click to capture.');
     return;
   }
   recognition.lang = language;
@@ -38,7 +38,7 @@ export function listenForCapture({ capture, poseAt, status, heard, language }) {
       recognition.start();
     } catch {
       closed = true;
-      status('Voice capture could not start. Use Capture Pose instead.');
+      status('Voice capture could not start. Click to capture.');
     }
   }
 
@@ -79,7 +79,7 @@ export function listenForCapture({ capture, poseAt, status, heard, language }) {
       'language-not-supported': 'Speech recognition does not support this language.',
       network: 'The speech recognition service could not be reached.',
     }[error] || `Voice recognition stopped (${error}).`;
-    status(reason + ' Use Capture Pose instead.');
+    status(reason + ' Click to capture.');
   };
   recognition.onend = () => {
     utterance = null;
@@ -87,7 +87,7 @@ export function listenForCapture({ capture, poseAt, status, heard, language }) {
     briefSessions = performance.now() - startedAt < 1000 ? briefSessions + 1 : 0;
     if (briefSessions >= 3) {
       closed = true;
-      status('Speech recognition stopped repeatedly. Use Capture Pose instead.');
+      status('Speech recognition stopped repeatedly. Click to capture.');
       return;
     }
     status('Restarting voice listening…');
