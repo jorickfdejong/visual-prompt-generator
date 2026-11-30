@@ -28,7 +28,6 @@ export function listenForCapture({ capture, poseAt, status, heard, language }) {
   let utterance = null;
   let startedAt = 0;
   let briefSessions = 0;
-  const cue = language === 'fa-IR' ? 'کپچر' : 'capture';
   const remember = (time) => ({ pose: poseAt(time) });
 
   function start() {
@@ -42,7 +41,7 @@ export function listenForCapture({ capture, poseAt, status, heard, language }) {
     }
   }
 
-  recognition.onstart = () => status(`Listening for “${cue}”.`);
+  recognition.onstart = () => status('');   // listening: the “Say capture” card already says so
   recognition.onsoundstart = (event) => {
     utterance ??= remember(clockTime(event.timeStamp) ?? performance.now());
   };
@@ -90,7 +89,6 @@ export function listenForCapture({ capture, poseAt, status, heard, language }) {
       status('Speech recognition stopped repeatedly. Click to capture.');
       return;
     }
-    status('Restarting voice listening…');
     restart = setTimeout(start, 300);
   };
   start();
