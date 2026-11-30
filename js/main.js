@@ -26,6 +26,7 @@ import './double-click-pose.js';
 import './pose-gizmo-size.js';
 import './posture-dock.js';
 import './pose-presets.js';
+import './body-timer.js';
 import { newFileWizard } from './new-file-wizard.js';
 import { matchesShortcut } from './shortcut-presets.js';
 import { startTutorial, tutorialDone } from './tutorial.js';

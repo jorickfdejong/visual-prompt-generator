@@ -17,7 +17,6 @@ const video = preview.querySelector('video');
 const canvas = preview.querySelector('canvas');
 const ctx = canvas.getContext('2d');
 let session = null;
-const capturedDolls = new WeakSet();
 if (!supportsVoiceCapture) {
   voiceStatus.textContent = 'Voice recognition is unavailable in this browser. Click to capture.';
 }
@@ -35,9 +34,7 @@ function release(stream) {
 }
 
 function updateButton() {
-  const doll = state.selected?.obj;
-  button.textContent = session ? 'Stop body tracking'
-    : capturedDolls.has(doll) ? 'Resume Tracking' : 'Body tracking';
+  button.textContent = session ? 'Capture' : 'Body tracking';
 }
 
 export function recordDisplayedBodyPose() {
@@ -54,7 +51,6 @@ function stop(text = '', pose = null) {
     cancelAnimationFrame(current.frame);
     if (pose) {
       applyCapturedPose(current.doll, pose);
-      capturedDolls.add(current.doll);
     }
     release(current.stream);
     current.stopVoice?.();
@@ -69,6 +65,7 @@ function stop(text = '', pose = null) {
   preview.hidden = true;
   updateButton();
   if (supportsVoiceCapture) voiceStatus.textContent = '';
+  voiceHeard.textContent = '';   // what was heard belongs to this tracking session only
   message(text);
 }
 
@@ -78,7 +75,8 @@ function capturePose(current, pose) {
     message('No pose detected. Try again.');
     return;
   }
-  stop('Pose captured.', pose);
+  stop('', pose);   // the white flash shows it was captured
+  document.dispatchEvent(new CustomEvent('bodyposecaptured'));   // body-timer.js plays the camera flash
 }
 
 function syncPanel() {
@@ -127,9 +125,8 @@ function track(current, time) {
       if (tracked) {
         markCustomPosture(current.doll);
         current.moved = true;
-        capturedDolls.delete(current.doll);
         current.lastPose = time;
-        if (status.textContent !== 'No pose detected. Try again.') message('Tracking your pose. Click to capture.');
+        if (status.textContent !== 'No pose detected. Try again.') message('');   // tracking fine: no message (the capture cards say what to do)
       } else if (time - current.lastPose > 350) {
         message('Pose lost. Move so both shoulders are in view.');
       }
@@ -167,7 +164,7 @@ async function startVoice(current) {
     return;
   }
   if (session !== current) return;
-  voiceStatus.textContent = 'Microphone allowed. Starting voice recognition…';
+  voiceStatus.textContent = '';   // the “Listening for capture…” line already covers this
   current.stopVoice = listenForCapture({
     language: /^fa(?:-|$)/i.test(navigator.language ?? '') ? 'fa-IR' : 'en-US',
     poseAt: (time) => current.history.at(time),
@@ -230,11 +227,22 @@ async function start() {
 }
 
 button.addEventListener('click', () => {
-  if (session) stop(session.moved ? 'Tracking stopped. The doll keeps its last pose.' : 'Tracking stopped.');
+  if (session) captureNow();   // while tracking, the button captures the pose (which also ends tracking)
   else start();
 });
+// Esc stops tracking without capturing (the doll keeps its last pose); with a countdown running, Esc only cancels that
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !session || document.querySelector('.countdown')) return;
+  stop(session.moved ? 'Tracking stopped. The doll keeps its last pose.' : 'Tracking stopped.');
+});
 function isCaptureClick(event) {
-  return session && event.button === 0 && !button.contains(event.target);
+  return session && event.button === 0 && !button.contains(event.target) && !event.target.closest?.('.bodyTimer, .countdown');   // the timer has its own clicks
+}
+// used by the capture timer (body-timer.js)
+export const isTracking = () => !!session;
+export const startBodyTracking = () => { if (!session) start(); };
+export function captureNow() {
+  if (session) capturePose(session, session.history.at(performance.now()));
 }
 
 // Prevent the same gesture from orbiting, changing selection or activating a control.

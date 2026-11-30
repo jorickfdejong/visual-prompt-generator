@@ -722,3 +722,98 @@ body.postureDocked #inset { display: none !important; }
 
 /* Save as preset (and its name field) belongs to the Presets section, under the preset cards */
 #viewport > #editSide .postureApply .savePreset, #viewport > #editSide .postureApply .presetName { order: 2; margin-top: 0; }
+
+/* body tracking: how to capture, and the capture timer (body-timer.js) */
+#editSide .bodyTimer { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+#viewport > #editSide .bodyTimer { order: 4; grid-column: 1 / -1; margin-top: 0; }
+#editSide .bodyHowTo { margin: 0 2px; font-size: 12px; line-height: 16px; color: var(--ds-text-low); }
+#editSide .bodyHowTo b { color: var(--ds-text); font-weight: 700; }
+#editSide .timerRow { display: flex; align-items: center; gap: 4px; }
+#editSide .timerLabel { margin: 0 4px 0 2px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ds-text-low); }
+#editSide .timerQuick { height: 32px; min-width: 0; flex: 1; padding: 0 6px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-sm);
+  background: var(--ds-surface); color: var(--ds-text); font-size: 13px; font-weight: 500; cursor: pointer; }
+#editSide .timerQuick:hover { background: var(--ds-highlight-low); }
+#editSide .timerQuick.on { border-color: var(--ds-line-strong); }
+#editSide .timerField { display: flex; align-items: center; gap: 2px; height: 32px; padding: 0 8px 0 4px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-sm);
+  background: var(--ds-field); color: var(--ds-text-low); font-size: 13px; }
+#editSide .timerField input { width: 28px; border: 0; padding: 0; background: none; color: var(--ds-text); font: inherit; font-weight: 500; text-align: right; -moz-appearance: textfield; }
+#editSide .timerField input::-webkit-inner-spin-button, #editSide .timerField input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+#editSide .timerField input:focus { outline: none; }
+#editSide .timerField:focus-within { border-color: var(--ds-highlight); }
+#editSide .timerStart { height: 36px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-sm); background: var(--ds-surface); color: var(--ds-text);
+  font-size: 14px; line-height: 18px; font-weight: 500; cursor: pointer; }
+#editSide .timerStart:hover { background: var(--ds-highlight-low); }
+
+/* the camera-style countdown in the middle of the view */
+.countdown { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; pointer-events: none; }
+.countdownDial { position: relative; width: 168px; height: 168px; border-radius: 50%; background: rgba(18, 18, 18, .55); backdrop-filter: blur(4px); box-shadow: 0 8px 32px rgba(0, 0, 0, .25); }
+.countdownDial svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg) scaleY(-1); }
+.countdownDial .cdTrack { fill: none; stroke: rgba(255, 255, 255, .18); stroke-width: 6; }
+.countdownDial .cdRing { fill: none; stroke: #fe7fc9; stroke-width: 6; stroke-linecap: round; }
+.countdownDial .cdHand { stroke: rgba(255, 255, 255, .55); stroke-width: 2; stroke-linecap: round; }
+.countdownDial .cdNum { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 72px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.countdownDial .cdNum.tick { animation: cdTick .35s ease-out; }
+@keyframes cdTick { from { transform: scale(1.25); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+.countdown .cdHint { margin: 0; padding: 6px 8px 6px 14px; display: flex; align-items: center; gap: 10px; border-radius: 999px; background: rgba(18, 18, 18, .7);
+  color: #fff; font-size: 14px; font-weight: 500; pointer-events: auto; }
+.countdown .cdCancel { height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .16); color: #fff; font-size: 13px; font-weight: 500; cursor: pointer; }
+.countdown .cdCancel:hover { background: rgba(255, 255, 255, .28); }
+#editSide .bodyTimer[hidden] { display: none; }
+
+/* countdown: top right of the view, just left of the posing panel, so the doll stays visible */
+.countdown { inset: 16px 280px auto auto; justify-content: flex-start; gap: 8px; }
+.countdownDial { width: 136px; height: 136px; }
+.countdownDial .cdNum { font-size: 58px; }
+#editSide .timerRow { justify-content: space-between; }
+#editSide .timerField { width: 72px; justify-content: flex-end; }
+
+/* camera preview right under the Body tracking button, then the how-to and timer, then Done */
+#viewport > #editSide #bodyTrackingPreview { order: 4; margin: 0; max-width: none; border-radius: var(--ds-radius-sm); overflow: hidden; }
+#viewport > #editSide .bodyTimer { order: 5; }
+
+/* while body tracking is on, the posing panel shows only body tracking: no presets, Mirror, Reset or Done */
+body.bodyTrackingOn #editSide .postureApply, body.bodyTrackingOn #editSide .postureApply > *, body.bodyTrackingOn #editSide .field,
+body.bodyTrackingOn #editSide #btnSubmitPosture { display: none !important; }
+
+/* the ways to capture a pose while body tracking, listed plainly */
+#editSide .captureWays { padding: 10px 12px; border-radius: var(--ds-radius-sm); background: var(--ds-highlight-low); }
+#editSide .captureWaysTitle { margin: 0 0 6px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--ds-text); }
+#editSide .captureWays ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+#editSide .captureWays li { font-size: 12px; line-height: 16px; color: var(--ds-text-low); }
+#editSide .captureWays li::marker { color: var(--ds-text-low); font-weight: 700; }
+#editSide .captureWays b { color: var(--ds-text); font-weight: 700; }
+#editSide .captureStop { margin: 8px 0 0; font-size: 11px; line-height: 14px; color: var(--ds-text-low); }
+/* while tracking, the body tracking button is the Capture button: the main action */
+body.bodyTrackingOn #editSide #btnBodyTracking { background: var(--ds-highlight); border-color: var(--ds-highlight); color: var(--ds-on-highlight); font-weight: 700; }
+/* Start timer sits in the same row as the seconds field */
+#editSide .timerRow { justify-content: flex-start; gap: 6px; }
+#editSide .timerRow .timerStart { flex: 1; height: 32px; }
+/* the seconds field and Start timer form one control: [ 10 s | Start timer ] */
+#editSide .timerRow { gap: 0; height: 36px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-sm); background: var(--ds-field, var(--ds-surface)); overflow: hidden; }
+#editSide .timerRow:focus-within { border-color: var(--ds-highlight); }
+#editSide .timerRow .timerField { height: 100%; width: 72px; padding: 0 10px 0 6px; border: 0; border-radius: 0; background: none; }
+#editSide .timerRow .timerStart { height: 100%; border: 0; border-left: 1px solid var(--ds-line); border-radius: 0; }
+/* the two hands-free ways to capture, as separate cards with icons (the Capture button and timer are the other two) */
+#editSide .captureWays { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0; background: none; border-radius: 0; }
+#editSide .captureWaysTitle { margin: 2px 2px 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ds-text-low); }
+#editSide .captureCard { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-sm); background: var(--ds-highlight-low); font-size: 12px; line-height: 16px; color: var(--ds-text-low); }
+#editSide .captureCard svg { width: 20px; height: 20px; fill: none; stroke: var(--ds-highlight); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#editSide .captureCard b { color: var(--ds-text); font-weight: 700; }
+#editSide .bodyTimer > .captureStop { margin: 0 2px; }
+#editSide .timerStart { display: flex; align-items: center; justify-content: center; gap: 6px; }
+#editSide .timerStart svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* "photo taken" flash when a pose is captured: white, then fades out */
+.snapFlash { position: absolute; inset: 0; z-index: 30; pointer-events: none; background: #fff; opacity: 0; animation: snapWhite 600ms ease-out; }
+@keyframes snapWhite { 0% { opacity: .85; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .snapFlash { animation-duration: 250ms; } }
+/* "Heard: …" under the capture cards, with its line kept free so the timer doesn't jump when words come in */
+#editSide .bodyTimer #bodyVoiceHeard, #editSide .bodyTimer #bodyVoiceHeard:empty { display: block; min-height: 16px; margin: -2px 2px 0; font-size: 12px; line-height: 16px;
+  color: var(--ds-text-low); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#editSide .bodyTimer #bodyVoiceHeard:empty::before { content: "Listening for “capture”…"; font-style: italic; }
+/* while tracking, no Capture button: capture by voice, click or the timer */
+body.bodyTrackingOn #editSide #bodyTracking > .row { display: none !important; }
+/* a microphone problem replaces the "Listening for capture…" line */
+#editSide .bodyTimer #bodyVoiceStatus { margin: -2px 2px 0; font-size: 12px; line-height: 16px; color: var(--ds-text-low); }
+#editSide .bodyTimer #bodyVoiceStatus:not(:empty) + #bodyVoiceHeard:empty { display: none; }
