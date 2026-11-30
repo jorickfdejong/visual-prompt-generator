@@ -117,7 +117,7 @@ export function updateLabels() {
     el.classList.toggle('hover', o === hov && !selected);
     el.classList.toggle('sel', selected);
     el.classList.toggle('todo', isTodo);
-    el.style.borderColor = o.accent;
+    el.style.borderColor = '#fe7fc9';
     // the bottom edge stays GAP px above the head, so a longer list grows upwards (a selected one never leaves the view)
     let { x, y } = top;
     y -= GAP;

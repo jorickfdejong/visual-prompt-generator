@@ -93,7 +93,7 @@ export function createMannequin(accent) {
     add('ankle' + s, unitSphere, wood, [0, -0.015, 0.05], [0.05, 0.035, 0.12]);
   }
   // Editor-only joint handles
-  const hMat = new THREE.MeshBasicMaterial({ color: '#ff9f43', depthTest: false, transparent: true, opacity: 0.9 });
+  const hMat = new THREE.MeshBasicMaterial({ color: '#fe7fc9', depthTest: false, transparent: true, opacity: 0.9 });
   for (const name of Object.keys(joints)) {
     const h = new THREE.Mesh(unitSphere, hMat.clone());
     h.scale.setScalar(name === 'pelvis' ? 0.05 : 0.038);

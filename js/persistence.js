@@ -147,7 +147,7 @@ export function loadStored(key) {
     return s ? JSON.parse(s) : null;
   } catch { return null; }
 }
-const APP_NAME = 'Visual Prompt Generator', UNNAMED = 'New File';
+const APP_NAME = 'Dollhaus', UNNAMED = 'New File';
 // scene name shown in the File pill; the browser tab shows the app and the file
 export function renderSceneName() {
   $('#sceneName').textContent = state.fileName || UNNAMED;

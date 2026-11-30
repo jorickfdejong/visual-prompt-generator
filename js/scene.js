@@ -87,9 +87,9 @@ function buildGizmo() {
   // scale: a diagonal line keeps the proportions; three boxes stretch along one axis (only objects that can be stretched)
   const size = tc._gizmo.gizmo.scale, sizePick = tc._gizmo.picker.scale;
   for (const g of [size, sizePick, tc._gizmo.helper.scale]) g.clear();
-  const diagonal = (g) => g.rotateZ(-Math.PI / 4), orange = mat('#f0a04b');
-  add(size, 'XYZ', diagonal(new THREE.CylinderGeometry(0.012, 0.012, 0.7, 8).translate(0, 0.35, 0)), orange);
-  add(size, 'XYZ', diagonal(new THREE.BoxGeometry(0.11, 0.11, 0.11).translate(0, 0.7, 0)), orange);
+  const diagonal = (g) => g.rotateZ(-Math.PI / 4), pink = mat('#fe7fc9');
+  add(size, 'XYZ', diagonal(new THREE.CylinderGeometry(0.012, 0.012, 0.7, 8).translate(0, 0.35, 0)), pink);
+  add(size, 'XYZ', diagonal(new THREE.BoxGeometry(0.11, 0.11, 0.11).translate(0, 0.7, 0)), pink);
   add(sizePick, 'XYZ', diagonal(new THREE.CylinderGeometry(0.1, 0.06, 0.6, 8).translate(0, 0.5, 0)), invisible);   // starts off-centre: grabbing at the centre would scale wildly
   for (const h of [...size.children, ...sizePick.children]) {
     h.updateMatrix = function () { this.quaternion.copy(editCam.quaternion); THREE.Mesh.prototype.updateMatrix.call(this); };
