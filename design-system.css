@@ -719,3 +719,6 @@ body.postureDocked #inset { display: none !important; }
 
 /* details: no divider between the required and optional fields, just some space */
 #context .field:has([aria-required]) + .field:not(:has([aria-required])) { border-top: 0; padding-top: 0; margin-top: 24px; }
+
+/* Save as preset (and its name field) belongs to the Presets section, under the preset cards */
+#viewport > #editSide .postureApply .savePreset, #viewport > #editSide .postureApply .presetName { order: 2; margin-top: 0; }
