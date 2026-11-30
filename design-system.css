@@ -1,0 +1,529 @@
+/* =====================================================================
+   Doll Haus design system (from the Figma file "MDD_Doll-house").
+   Loaded last, so it re-skins the app without touching the other files.
+   Remove the <link> to this file in index.html to get the old look back.
+   ===================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap");
+
+:root {
+  /* ---- Figma variables ---- */
+  --ds-font: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ds-text: #191919;              /* color/text/base/default */
+  --ds-text-low: #989c9f;          /* color/text/base/low */
+  --ds-text-disabled: #cbd1d3;     /* color/text/base/disabled */
+  --ds-text-on-dark: #ffffff;      /* color/text/base/onDark/default */
+  --ds-surface: #ffffff;           /* color/surface/default */
+  --ds-on-surface: #f7f9fc;        /* color/bgOnSurface/base/default */
+  --ds-on-surface-bold: #cbd1d3;   /* color/bgOnSurface/base/bold */
+  --ds-disabled-bg: #e2e8eb;       /* color/bgOnSurface/base/disabled */
+  --ds-dark: #121212;              /* color/bgOnSurface/base/dark/default */
+  --ds-dark-hover: #333435;        /* components/button/bg/dark/hover */
+  --ds-line: #e2e8eb;              /* color/line/base/subtle */
+  --ds-line-strong: #191919;       /* color/line/base/default */
+  --ds-highlight: #fe7fc9;         /* brand pink: button/bg/highlight/bold */
+  --ds-highlight-low: #fee5f5;     /* button/bg/light/hover */
+  --ds-danger: #e31c59;            /* color/text/function/danger */
+  --ds-danger-low: #fbdce5;        /* color/Icon/function/dangerLow */
+  --ds-radius-sm: 12px;            /* borderRadius/sm */
+  --ds-radius-md: 16px;            /* global/border-radius/100 */
+  --ds-radius-round: 999px;        /* borderRadius/round */
+  --ds-raised: 0 0 4px rgba(0, 0, 0, .1);   /* effect "raised" */
+  --ds-float: 0 4px 16px rgba(0, 0, 0, .08), 0 0 4px rgba(0, 0, 0, .1);
+
+  /* ---- map the app's own variables onto the design system ---- */
+  --bg: var(--ds-on-surface);
+  --panel: var(--ds-surface);
+  --panel-2: var(--ds-on-surface);
+  --line: var(--ds-line);
+  --text: var(--ds-text);
+  --muted: var(--ds-text-low);
+  --accent: var(--ds-highlight);
+  --danger: var(--ds-danger);
+  --radius: var(--ds-radius-sm);
+  font-family: var(--ds-font);
+  color: var(--ds-text);
+  color-scheme: light;
+}
+
+/* ---------- buttons: Secondary by default, Primary = dark pill ---------- */
+button {
+  background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-round);
+  padding: 5px 12px; font-weight: 500; color: var(--ds-text);
+  transition: background .12s, border-color .12s, color .12s;
+}
+button:hover:not(:disabled) { background: var(--ds-highlight-low); border-color: var(--ds-line); }
+button:active:not(:disabled) { background: var(--ds-highlight); }
+button:disabled { opacity: 1; color: var(--ds-text-disabled); border-color: var(--ds-text-disabled); }
+button.primary, #help #helpPanel #btnTutorial {
+  background: var(--ds-dark); border-color: var(--ds-dark); color: var(--ds-text-on-dark); font-weight: 500;
+}
+button.primary:hover:not(:disabled), #help #helpPanel #btnTutorial:hover { background: var(--ds-dark-hover); border-color: var(--ds-dark-hover); }
+button.primary:active:not(:disabled) { background: var(--ds-dark); }
+button.primary:disabled { background: var(--ds-disabled-bg); border-color: var(--ds-disabled-bg); color: #b2b7b9; }
+button.active { background: var(--ds-highlight); border-color: var(--ds-highlight); color: var(--ds-text); }
+button.danger:hover:not(:disabled) { background: var(--ds-danger-low); border-color: var(--ds-danger); color: var(--ds-danger); }
+button:focus-visible { outline: 2px solid var(--ds-line-strong); outline-offset: 2px; }
+
+/* main call to action: Highlight button */
+#btnExport { border-radius: var(--ds-radius-round); background: var(--ds-highlight); border-color: var(--ds-highlight); color: var(--ds-text); }
+#btnExport:hover { background: var(--ds-highlight-low); border-color: var(--ds-highlight-low); }
+#btnExport svg { color: var(--ds-text); }
+#btnExport:focus-visible { outline-color: var(--ds-line-strong); }
+
+/* ---------- text fields ---------- */
+input[type=text], input[type=number], select, textarea, input[type=color] {
+  background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-sm); color: var(--ds-text);
+}
+input[type=text], input[type=number], select { padding: 6px 10px; }
+input::placeholder, textarea::placeholder { color: var(--ds-text-low); }
+input[type=text]:focus, input[type=number]:focus, select:focus, textarea:focus { outline: none; border-color: var(--ds-line-strong); }
+input:disabled, select:disabled, textarea:disabled { background: var(--ds-disabled-bg); color: #b2b7b9; }
+input[type=range], input[type=checkbox], input[type=radio] { accent-color: var(--ds-dark); }
+.customRow input.invalid, input.env-missing, #nameBox.bad input { border-color: var(--ds-danger); }
+.tfField { background: var(--ds-on-surface); border-radius: var(--ds-radius-sm); }
+.tfField:focus-within { border-color: var(--ds-line-strong); }
+kbd { border-color: currentColor; color: inherit; }
+
+/* ---------- side panel ---------- */
+.panel, #side, #sideFoot { background: var(--ds-surface); }
+#side { box-shadow: var(--ds-raised); }
+section h2, details.sec > summary h2 { font-size: 12px; font-weight: 700; letter-spacing: .6px; color: var(--ds-text-low); }
+h3.sub, .tfLabel { font-weight: 600; }
+
+/* tabs: dark text + dark underline on the active tab */
+#tabs { background: var(--ds-surface); }
+#tabs button { border-radius: 0; border: 0; border-bottom: 2px solid var(--ds-line); color: var(--ds-text-low); font-weight: 500; font-size: 14px; }
+#tabs button:hover { background: none; color: var(--ds-text); }
+#tabs button.on { color: var(--ds-text); font-weight: 700; border-bottom-color: var(--ds-line-strong); }
+
+/* object list rows */
+#objectList li, .camRow { border-radius: var(--ds-radius-sm); }
+#objectList li:hover, .camRow:hover { background: var(--ds-on-surface); }
+#objectList li.selected { background: var(--ds-highlight-low); border-color: var(--ds-highlight); }
+.camRow.selected { background: var(--ds-on-surface); border-color: var(--accent-2); }
+#objectList .eye { background: none; border-color: transparent; }
+.tuple select { background: var(--ds-highlight-low); border-color: var(--ds-highlight); }
+.tuple.overridden select { color: var(--ds-text); border-color: var(--ds-line-strong); }
+.imgCard img, .imgMissing { border-radius: var(--ds-radius-sm);
+  background: repeating-conic-gradient(var(--ds-line) 0 25%, var(--ds-surface) 0 50%) 0 0 / 14px 14px; }
+#exportPreview { background: var(--ds-on-surface); border-radius: var(--ds-radius-sm); }
+
+/* ---------- floating controls over the 3D view ---------- */
+#btnFile, #nameInput, #btnHelp, #toolStrip button, #viewBar, #navMode, #toolToggle, #placeHint, #editBar {
+  background: var(--ds-surface); color: var(--ds-text); border: 1px solid var(--ds-line); box-shadow: var(--ds-float);
+}
+#btnFile, #nameInput { border-radius: var(--ds-radius-round); }
+#nameInput { border-color: var(--ds-line-strong); }
+#btnFile.active { border-color: var(--ds-line-strong); color: var(--ds-text); }
+#toolStrip button { border-radius: var(--ds-radius-sm); }
+#toolStrip button.active, #btnAdd.open { background: var(--ds-highlight); border-color: var(--ds-highlight); color: var(--ds-text); }
+#btnHelp { border-radius: 50%; }
+#viewBar, #navMode, #toolToggle { border-radius: var(--ds-radius-round); }
+#navMode button, #viewBar button, #toolToggle button { border-radius: var(--ds-radius-round); color: var(--ds-text-low); }
+#navMode button:hover, #viewBar button:hover, #toolToggle button:hover:not(:disabled) { background: var(--ds-highlight-low); color: var(--ds-text); }
+#navMode button.active, #viewBar button.active, #toolToggle button.active, #toolToggle button.active:hover { background: var(--ds-dark); color: var(--ds-text-on-dark); }
+#editBar { border-radius: var(--ds-radius-md); }
+#placeHint { border-color: var(--ds-highlight); border-radius: var(--ds-radius-round); }
+#btnPose { background: var(--ds-highlight); border-color: var(--ds-surface); color: var(--ds-text); }
+#btnPose:hover:not(:disabled) { background: var(--ds-highlight-low); border-color: var(--ds-surface); }
+
+/* tooltips stay dark (design system "onDark" style) */
+#toolStrip .tip, #btnHelp .tip, #viewBar .tip, #tutNextTip, #objKindTip, #toast {
+  background: var(--ds-dark); color: var(--ds-text-on-dark); border-color: var(--ds-dark); border-radius: 8px;
+}
+#toast { border-radius: var(--ds-radius-round); padding: 8px 16px; }
+body.camview #camHint { color: var(--ds-text); }
+
+/* dropdown menus */
+#fileDrop, #addDrop { background: var(--ds-surface); border-color: var(--ds-line); border-radius: var(--ds-radius-md); box-shadow: var(--ds-float); padding: 6px; }
+#fileDrop button, #toolStrip #addDrop button { border-radius: var(--ds-radius-sm); }
+#fileDrop button:hover, #toolStrip #addDrop button:hover, #toolStrip #addDrop button:focus-visible { background: var(--ds-highlight-low); }
+
+/* labels on objects in the 3D view */
+#nameLayer div { background: rgba(255, 255, 255, .92); color: var(--ds-text); border-radius: var(--ds-radius-round); }
+#nameLayer div.hover { background: var(--ds-dark); color: var(--ds-text-on-dark); }
+#nameLayer div.sel { background: rgba(255, 255, 255, .96); }
+#nameLayer div.sel span { color: var(--ds-text-low); }
+
+/* ---------- panels, modals, help ---------- */
+#helpPanel, #help #helpPanel, .modalBox, .navAskBox, #tutCard, #nameBox, .promptCard, #downloadGuide > div, .partyBox {
+  background: var(--ds-surface); color: var(--ds-text); border-color: var(--ds-line); border-radius: var(--ds-radius-md); box-shadow: var(--ds-float);
+}
+#helpPanel dt { color: var(--ds-text); }
+#helpPanel h4 { color: var(--ds-text); }
+.modalBox h1, .navAskBox h1 { font-weight: 700; }
+#exportModal, #navAsk { background: rgba(18, 18, 18, .45); }
+.navAskOpts button { border-radius: var(--ds-radius-md); }
+.navAskOpts button:hover { background: var(--ds-highlight-low); }
+.navAskOpts button:focus { outline-color: var(--ds-line-strong); }
+#nameBox input { border-color: var(--ds-line); }
+#nameBox input:focus { border-color: var(--ds-line-strong); }
+#nameBox.bad p { color: var(--ds-danger); }
+.promptCard.peek { border-color: var(--ds-line-strong); }
+.promptCard .promptCardFew { background: var(--ds-highlight); color: var(--ds-text); }
+.promptCardFew::before { background: var(--ds-text); color: var(--ds-highlight); }
+#sparseWarning { border-color: var(--ds-highlight); background: var(--ds-highlight-low); }
+#downloadGuide > div { border-color: var(--ds-highlight); }
+#exportImage img { background: var(--ds-on-surface); border-radius: var(--ds-radius-sm); }
+.envCheckMsg { background: var(--ds-danger-low); color: var(--ds-danger); border-radius: var(--ds-radius-sm); }
+.field.env-missing > label { color: var(--ds-danger); }
+
+/* tutorial */
+#tutRoot.tutNoTarget { background: rgba(18, 18, 18, .3); }
+#tutTasks li.now { background: var(--ds-on-surface); }
+#tutCard #tutTasks .tutNote { background: var(--ds-highlight-low); border-left-color: var(--ds-highlight); }
+#tutCard .tutHint { color: var(--ds-text); }
+#helpPanel h4 { border-top-color: var(--ds-line); }
+.tutBtns button { border-radius: var(--ds-radius-round); background: var(--ds-surface); border-color: var(--ds-line); }
+.tutBtns .tutGhost { background: none; border-color: transparent; }
+.tutBtns .tutPrimary:not(:disabled) { background: var(--ds-dark); border-color: var(--ds-dark); color: var(--ds-text-on-dark); }
+#tutArrow .edge { stroke: var(--ds-surface); }
+
+/* field labels use the default text colour, like the Figma "Label" */
+.field label, .field > span { color: var(--ds-text); }
+
+/* the selected object's label can grow into a small card: use card corners, not a pill */
+#nameLayer div.sel { border-radius: var(--ds-radius-sm); }
+
+/* =====================================================================
+   Bright's screen design (Figma "Objects" / "World", light + dark).
+   The theme switch in the file menu sets <html data-theme="dark">.
+   ===================================================================== */
+:root {
+  --ds-viewport: #e2e8eb;          /* behind the 3D view (page colour) */
+  --ds-field: #f7f9fc;             /* filled text fields */
+  --ds-selected: #fee5f5;          /* selected row / view: pink, light */
+  --ds-on-selected: #191919;
+  --ds-on-highlight: #191919;      /* text on the pink buttons */
+}
+:root[data-theme="dark"] {
+  --ds-text: #ffffff;
+  --ds-text-low: rgba(255, 255, 255, .5);
+  --ds-text-disabled: rgba(255, 255, 255, .3);
+  --ds-text-on-dark: #121212;
+  --ds-surface: #121212;
+  --ds-on-surface: #252525;
+  --ds-on-surface-bold: #333435;
+  --ds-disabled-bg: #252525;
+  --ds-dark: #ffffff;              /* "dark" buttons and tooltips flip to white */
+  --ds-dark-hover: #e2e8eb;
+  --ds-line: #333435;
+  --ds-line-strong: #ffffff;
+  --ds-highlight: #f83ca4;
+  --ds-highlight-low: rgba(248, 60, 164, .22);
+  --ds-danger: #e73d70;
+  --ds-danger-low: rgba(231, 61, 112, .2);
+  --ds-float: 0 4px 16px rgba(0, 0, 0, .4), 0 0 4px rgba(0, 0, 0, .5);
+  --ds-raised: 0 0 4px rgba(0, 0, 0, .5);
+  --ds-viewport: #252525;
+  --ds-field: #252525;
+  --ds-selected: #fecceb;
+  --ds-on-selected: #191919;
+  --ds-on-highlight: #ffffff;
+  color-scheme: dark;
+}
+html, body, #center { background: var(--ds-viewport); }
+
+/* ---------- file menu card: menu icon · logo | file name ✎ ---------- */
+#fileMenu {
+  top: 16px; left: 16px; display: flex; align-items: center; gap: 4px; height: 64px; padding: 0 16px 0 10px;
+  background: var(--ds-surface); border-radius: var(--ds-radius-sm); box-shadow: var(--ds-float); color: var(--ds-text);
+}
+#fileMenu > button { border: 0; background: none; box-shadow: none; color: var(--ds-text); }
+#btnFileIcon { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border-radius: var(--ds-radius-sm); }
+#btnFileIcon svg { width: 24px; height: 24px; fill: currentColor; }
+#btnFileIcon:hover, #btnFileIcon.active { background: var(--ds-highlight-low); }
+.dhBrand { display: flex; align-items: center; padding: 0 14px 0 8px; margin-right: 10px; height: 40px; border-right: 1px solid var(--ds-line); color: var(--ds-text); }
+.dhBrand svg { width: 39px; height: 40px; display: block; }
+#fileMenu #btnFile { height: 40px; padding: 0 4px; border-radius: 8px; font-size: 20px; font-weight: 400; gap: 0; }
+#fileMenu #btnFile:hover { background: var(--ds-highlight-low); }
+#fileMenu #btnFile.active { color: var(--ds-text); border: 0; }
+#fileMenu #nameInput { height: 40px; font-size: 18px; border-radius: 8px; box-shadow: none; }
+#btnFileRename { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border-radius: 50%; }
+#btnFileRename svg { width: 20px; height: 20px; fill: currentColor; }
+#btnFileRename:hover { background: var(--ds-highlight-low); }
+#fileDrop { top: calc(100% + 12px); left: 0; width: 100%; min-width: 250px; padding: 8px 0; border-radius: var(--ds-radius-sm); gap: 0; }
+#fileDrop button { height: 46px; padding: 0 14px; border-radius: 0; font-size: 15px; font-weight: 400; color: var(--ds-text); }
+#fileDrop .hint, #fileDrop kbd { color: var(--ds-text-low); border: 0; background: none; font-family: inherit; font-size: 13px; padding: 0; }
+#fileDrop #btnRename { display: none; }   /* renamed with the pencil now */
+#fileDrop .dhSep { height: 1px; margin: 4px 0; background: var(--ds-line); }
+#btnTheme { cursor: pointer; }
+.dhSwitch { position: relative; width: 42px; height: 24px; flex: none; border-radius: 12px; background: var(--ds-on-surface-bold); transition: background .15s; }
+.dhSwitch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; }
+#btnTheme[aria-checked="true"] .dhSwitch { background: var(--ds-highlight); }
+#btnTheme[aria-checked="true"] .dhSwitch::after { transform: translateX(18px); }
+
+/* ---------- camera inset ---------- */
+#inset { top: 16px; right: 16px; border: 2px solid var(--ds-surface); border-radius: var(--ds-radius-sm); overflow: hidden; box-shadow: var(--ds-float); }
+#inset:hover { border-color: var(--ds-highlight); }
+#inset span { background: var(--ds-surface); color: var(--ds-text); font-size: 10px; font-weight: 600; padding: 2px 8px; border-bottom-right-radius: 8px; text-transform: none; }
+#inset .inset-edit { top: 8px; right: 8px; height: 28px; min-width: 28px; padding: 0 7px; justify-content: center; background: var(--ds-surface); color: var(--ds-text); border: 0; border-radius: var(--ds-radius-round); box-shadow: var(--ds-raised); }
+#inset:hover .inset-edit { background: var(--ds-surface); color: var(--ds-text); }
+
+/* ---------- Add / Move / Scale: one white bar with words ---------- */
+#toolStrip { gap: 4px; padding: 4px; background: var(--ds-surface); border-radius: var(--ds-radius-sm); box-shadow: var(--ds-float); }
+#toolStrip > button, #toolToggle button { width: auto; height: 40px; aspect-ratio: auto; padding: 0 14px; gap: 6px; display: flex; align-items: center;
+  border: 0; border-radius: 10px; background: none; box-shadow: none; color: var(--ds-text); font-size: 15px; font-weight: 400; }
+#toolToggle { height: auto; padding: 0; gap: 4px; background: none; border: 0; box-shadow: none; }
+#toolToggle svg { display: none; }
+#btnAdd svg { width: 14px; height: 14px; stroke-width: 2.2; }
+#toolStrip > button:hover:not(:disabled), #toolToggle button:hover:not(:disabled) { background: var(--ds-highlight-low); color: var(--ds-text); }
+#toolToggle button.active, #toolToggle button.active:hover, #btnAdd.open, #toolStrip #btnAdd.open { background: var(--ds-highlight); color: var(--ds-on-highlight); }
+#toolStrip #addDrop button { height: auto; }
+#addDrop { bottom: 56px; }
+
+/* ---------- standard views ---------- */
+#viewBar { height: 40px; padding: 4px; gap: 2px; border: 0; border-radius: var(--ds-radius-sm); background: var(--ds-surface); box-shadow: var(--ds-float); }
+#viewBar button { min-width: 0; padding: 0 10px; border-radius: 8px; color: var(--ds-text); font-weight: 400; font-size: 12px; }
+#viewBar button + button::before { display: none; }
+#viewBar button:hover { background: var(--ds-highlight-low); color: var(--ds-text); }
+#viewBar button.active, #viewBar button.active:hover { background: var(--ds-selected); color: var(--ds-on-selected); }
+
+/* ---------- help: round "?" button ---------- */
+#help { left: 16px; bottom: 16px; }
+#btnHelp { width: 44px; height: 44px; border: 0; background: var(--ds-surface); color: var(--ds-text); }
+#btnHelp svg { width: 24px; height: 24px; stroke-width: 1.8; }
+
+/* ---------- on the 3D view: name label and Change posture ---------- */
+#nameLayer div { background: var(--ds-surface); color: var(--ds-text); border-color: transparent; box-shadow: var(--ds-raised); font-size: 11px; padding: 2px 8px; }
+#nameLayer div.sel { background: var(--ds-surface); border-color: transparent; }
+#btnPose { height: 36px; padding: 0 14px; border-radius: 8px; background: var(--ds-surface); border: 1px solid var(--ds-highlight); color: var(--ds-text); font-weight: 400; font-size: 15px; box-shadow: none; }
+#btnPose:hover:not(:disabled) { background: var(--ds-highlight-low); border-color: var(--ds-highlight); }
+
+/* ---------- side panel ---------- */
+#side { font-size: 14px; color: var(--ds-text); border-left: 1px solid var(--ds-line); box-shadow: none; }
+#sideHead { justify-content: space-between; align-items: center; padding: 16px; border-bottom: 0; }
+.dhHeadTitle { font-size: 16px; }
+#sideHead #btnExport { width: auto; min-width: 172px; height: 44px; padding: 0 20px; gap: 8px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--ds-radius-sm); font-size: 16px; font-weight: 400; color: var(--ds-on-highlight); }
+#sideHead #btnExport svg { width: 16px; height: 16px; color: var(--ds-on-highlight); fill: currentColor; stroke: currentColor; }
+#sideHead #btnExport:hover { background: var(--ds-highlight); filter: brightness(1.06); }
+#tabs { border-bottom: 1px solid var(--ds-line); }
+#tabs button { font-size: 16px; padding: 10px 0; border-bottom-width: 2px; border-bottom-color: transparent; }
+#side section, #side details.sec { padding: 16px; border-bottom-color: var(--ds-line); }
+#side section h2, #side details.sec > summary h2 { font-size: 16px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ds-text); margin-bottom: 12px; }
+#side section h2 .hint { font-size: 14px; color: var(--ds-text); }
+.hint, .detailsHint { color: var(--ds-text-low); }
+.detailsHint { margin-top: -8px; margin-bottom: 16px; font-size: 13px; }
+
+/* camera + objects list */
+.camRow, #objectList li { min-height: 52px; padding: 6px 16px; gap: 10px; border: 0; border-radius: var(--ds-radius-sm); }
+#outliner .camRow { margin-bottom: 4px; }
+.dhCamIcon svg { width: 22px; height: 22px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.camRow .name, #objectList .name { font-size: 15px; }
+#outliner #camSummary { font-size: 11px; color: var(--ds-text); }
+.camRow.selected, #objectList li.selected { background: var(--ds-selected); color: var(--ds-on-selected); border-color: transparent; }
+.camRow.selected #camSummary, #objectList li.selected .detailCount { color: inherit; opacity: .7; }
+#objectList .objIcon { width: 22px; height: 22px; }
+#objectList .detailCount { font-size: 11px; color: var(--ds-text-low); }
+#objectList .eye { width: 32px; height: 32px; padding: 0; font-size: 0; display: grid; place-items: center; color: var(--ds-text); opacity: 1; }
+#objectList li.selected .eye { color: var(--ds-on-selected); }
+#objectList .eye::before { content: ""; width: 18px; height: 18px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat; }
+#objectList .hidden-obj .eye::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M4 4l16 16'/%3E%3C/svg%3E");
+          mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M4 4l16 16'/%3E%3C/svg%3E"); }
+
+/* transform: title left, chevron right */
+details.sec.transform > summary h2 > span { flex: 1; display: flex; justify-content: space-between; align-items: center; }
+details.sec.transform .chev { order: 2; font-size: 0; width: 20px; height: 20px; background: currentColor; transform: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 12.83L5 7.83L6.17 6.67L10 10.5L13.83 6.67L15 7.83Z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 12.83L5 7.83L6.17 6.67L10 10.5L13.83 6.67L15 7.83Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(-90deg); transition: transform .15s; }
+details.sec.transform[open] > summary .chev { transform: none; }
+.tfLabel { display: flex; justify-content: space-between; font-size: 13px; font-weight: 400; color: var(--ds-text); margin-bottom: 8px; }
+.tfLabel .unit { color: var(--ds-text-low); }
+.tfGroup + .tfGroup { margin-top: 14px; }
+.tfRow { gap: 8px; }
+.tfField { height: 42px; padding: 0 12px; gap: 10px; background: var(--ds-field); border: 1px solid transparent; border-radius: var(--ds-radius-sm); }
+.tfField .ax { color: var(--ds-text); font-size: 14px; width: auto; }
+.tfField input[type=number] { font-size: 14px; color: var(--ds-text); background: none; border: 0; }
+#context .tfGroup:has([data-tf="s"]) .tfRow { grid-template-columns: repeat(3, 1fr); }
+#context .tfGroup:has([data-tf="s"]) .unit { display: none; }
+
+/* details: label | filled field, required ones first, then a divider */
+#side .field { grid-template-columns: 96px 1fr; gap: 12px; margin-bottom: 8px; }
+#worldSection .field, #imageSection .field { grid-template-columns: 96px 1fr; }
+#side .field > label { font-size: 15px; color: var(--ds-text); }
+#side .field .req { color: var(--ds-danger); margin-left: 4px; }
+#side .field input[type=text], #side .field input[type=number]:not(.tfField input), #side .field select, #side textarea {
+  height: 48px; padding: 0 14px; font-size: 15px; background: var(--ds-field); border: 1px solid transparent; border-radius: var(--ds-radius-sm); color: var(--ds-text);
+}
+#side textarea { height: auto; padding: 12px 14px; }
+#side .field select { appearance: none; -webkit-appearance: none; padding-right: 40px;
+  background: var(--ds-field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23989c9f' d='M10 12.83L5 7.83L6.17 6.67L10 10.5L13.83 6.67L15 7.83Z'/%3E%3C/svg%3E") right 12px center / 20px no-repeat; }
+#side .field input:focus, #side .field select:focus, #side textarea:focus { border-color: var(--ds-line-strong); }
+#side .field input[readonly] { background: none; }
+#context .field:has(> #objKind) { display: none; }   /* the design leaves the object type out */
+#context .field:has([aria-required]) + .field:not(:has([aria-required])) { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--ds-line); }
+#btnAddDetail { height: 44px; border-radius: var(--ds-radius-sm); border-color: var(--ds-line); background: none; font-size: 15px; font-weight: 400; margin-top: 8px; }
+.swatch.on { border-color: var(--ds-highlight); }
+
+/* world: size, light direction and walls stack their label above */
+#worldSection .field:has(.tfRow), #worldSection .field:has(#lightDir), #worldSection .field:has([data-wall]) { grid-template-columns: 1fr; gap: 8px; margin-bottom: 16px; }
+#worldSection .field:has(.tfRow) > label, #worldSection .field:has(#lightDir) > label, #worldSection .field:has([data-wall]) > label { font-size: 13px; display: flex; justify-content: space-between; }
+#worldSection .field > label .unit { color: var(--ds-text-low); }
+#worldSection h3.sub { display: none; }
+#worldSection .field:has([data-wall]) .row { display: grid; grid-template-columns: repeat(3, 1fr); }
+#worldSection .field:has(#lightShadows) > label:first-child { font-size: 13px; }
+#side .checkRow { gap: 10px; font-size: 15px; color: var(--ds-text) !important; }
+#side input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--ds-text); }
+#side input[type=range] { accent-color: var(--ds-highlight); }
+#lightDirVal { font-size: 15px; width: 48px !important; }
+
+/* ---------- dark theme: the rest that the variables don't reach ---------- */
+:root[data-theme="dark"] #helpPanel dt { color: var(--ds-text); }
+:root[data-theme="dark"] .tfField:hover { border-color: var(--ds-line); }
+:root[data-theme="dark"] .modalBox, :root[data-theme="dark"] .navAskBox { color: var(--ds-text); }
+#side #context > details.sec { padding: 0 0 16px; margin-bottom: 16px; }
+/* sliders: pink up to the value (js/doll-haus-ui.js sets --p), light track after it */
+#side input[type=range] { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 3px; cursor: pointer;
+  background: linear-gradient(to right, var(--ds-highlight) var(--p, 50%), var(--ds-line) var(--p, 50%)); }
+#side input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--ds-highlight); border: 0; }
+#side input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--ds-highlight); border: 0; }
+#worldSection .field:has(#lightShadows) { margin-bottom: 16px; }
+#help #helpPanel { bottom: 56px; max-height: calc(100vh - 170px); }   /* clear of the taller file menu card */
+
+/* ---------- revision 2 (Bright's notes in Figma) ---------- */
+/* sentence case everywhere */
+#addDrop .dropTitle, #helpPanel h4, #help #helpPanel h4, #tutCard .tutStep, .wizStep, section h2, details.sec > summary h2 { text-transform: none; letter-spacing: 0; }
+#addDrop .dropTitle, #helpPanel h4 { font-size: 12px; font-weight: 600; }
+
+/* transform: chevron down when closed, up when open */
+details.sec.transform .chev { transform: none; }
+details.sec.transform[open] > summary .chev { transform: rotate(180deg); }
+
+/* file name: hugs its text, the whole card stops at 560px */
+#fileMenu { max-width: 560px; }
+#fileMenu #btnFile { min-width: 0; max-width: 380px; }
+#fileMenu #sceneName { max-width: 372px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#fileMenu #nameInput { min-width: 60px; max-width: 380px; padding: 0 6px; font-size: 20px; font-weight: 400; background: var(--ds-field); }
+.dhMeasure { position: absolute; visibility: hidden; white-space: pre; font-size: 20px; font-weight: 400; pointer-events: none; }
+
+/* skin: dots only (no text field), the last dot opens the colour picker */
+#side .field.dhSkin { align-items: center; }
+#side .field.dhSkin input[data-k="skin"], #side .field.dhSkin input[data-mk="skin"] { display: none; }
+#side .field.dhSkin .swatches { margin: 0; gap: 4px; flex-wrap: nowrap; }
+#side .field.dhSkin .swatch { width: 18px; height: 18px; border-width: 2px; flex: none; }
+.swatch.on { outline: 2px solid var(--ds-highlight); outline-offset: 1px; border-color: var(--ds-surface); }
+/* colour picker dot (Figma: a soft rainbow) */
+.dhPickSwatch { position: relative; background: transparent !important; clip-path: circle(50%); }
+.dhPickSwatch.on { clip-path: none; }
+.dhPickSwatch::before { content: ""; position: absolute; inset: -6px; filter: blur(3px);
+  background: conic-gradient(#e0201a 0, #ee3f16 8%, #ff6128 15%, #fda206 25%, #ffed00 33%, #dff051 40%, #17ab70 49%, #1a8f9c 58%, #005aff 66%, #5c4ece 76%, #582c86 85%, #ff1b71 92%, #e0201a 100%); }
+.dhPickSwatch.on { background: var(--pick) !important; }
+.dhPickSwatch.on::before { display: none; }
+
+/* colour picker card (Figma "Color picker") */
+#dhPicker { position: fixed; z-index: 30; width: 264px; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 16px;
+  background: var(--ds-on-surface); color: var(--ds-text); border-radius: 8px; font-size: 14px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, .05), 0 10px 15px rgba(0, 0, 0, .1); }
+#dhPicker[hidden] { display: none; }
+#dhPicker header { display: flex; justify-content: space-between; align-items: center; font-size: 16px; line-height: 22px; font-weight: 500; }
+#dhPicker .dhPickClose { border: 0; background: none; padding: 0; width: 20px; height: 20px; color: var(--ds-text); }
+#dhPicker .dhPickClose svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; display: block; }
+#dhPicker .dhSV { position: relative; height: 160px; border-radius: 4px; cursor: crosshair; touch-action: none;
+  background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, var(--hue)); }
+#dhPicker .dhKnob { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 2px rgba(0,0,0,.6); pointer-events: none; }
+#dhPicker input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; margin: 0; border-radius: 100px; }
+#dhPicker .dhHue { background: linear-gradient(to right, #ff0000 5%, #ff8a00 16%, #ffe600 28%, #14ff00 39%, #00a3ff 49%, #0500ff 61%, #ad00ff 72%, #ff00c7 84%, #ff0000 95%); }
+#dhPicker .dhSat { background: linear-gradient(to right, var(--from, #ccc), var(--to, #4f46e5)); }
+#dhPicker input[type=range]::-webkit-slider-runnable-track { height: 8px; background: transparent; }
+#dhPicker input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 8px; height: 8px; margin-top: 0; border-radius: 50%; background: transparent;
+  border: 2px solid #fff; box-sizing: border-box; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+#dhPicker input[type=range]::-moz-range-thumb { width: 8px; height: 8px; border-radius: 50%; background: transparent; border: 2px solid #fff; box-sizing: border-box; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+
+/* ---------- revision 3: Bright's production fixes ---------- */
+/* scene list: black / white icons, a red outlined "!" for missing details, hidden rows only change their eye */
+#objectList .objIcon { color: var(--ds-text) !important; }
+#objectList li.selected .objIcon { color: var(--ds-on-selected) !important; }
+#objectList li.hidden-obj .name { opacity: 1; text-decoration: none; }
+.camRow, #objectList li { min-height: 64px; }
+#objectList { display: flex; flex-direction: column; gap: 4px; }
+#objectList .todoMark { width: 16px; height: 16px; background: none; border: 1.5px solid var(--ds-danger); color: var(--ds-danger); font-size: 10px; font-weight: 700; }
+
+/* additional details: one text box */
+#context .dhNote { display: block; margin-top: 16px; }
+#context .dhNote > label { display: block; margin-bottom: 8px; }
+#context .dhNote textarea { width: 100%; height: 150px; box-sizing: border-box; resize: vertical; padding: 12px 16px;
+  background: var(--ds-field, var(--ds-on-surface)); color: var(--ds-text); border: 1px solid transparent; border-radius: var(--ds-radius-sm);
+  font: inherit; font-size: 15px; line-height: 1.4; }
+#context .dhNote textarea::placeholder { color: var(--ds-text-low); }
+#context .dhNote textarea:focus { outline: none; border-color: var(--ds-line-strong); }
+
+/* shot camera panel */
+.dhCamHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+#side .dhCamHead h2 { margin: 0; }
+#btnCamReset { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; font-size: 13px;
+  background: transparent; color: var(--ds-text); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-sm); }
+#btnCamReset svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#btnCamView, #camSection > .row { display: none; }
+#camSection .field:has(#focal) { display: block; margin-bottom: 16px; }
+#camSection .field:has(#focal) > label { display: block; margin-bottom: 8px; font-size: 13px; }
+#camSection .field:has(#focal) .row { gap: 16px; align-items: center; }
+#camSection #focal { flex: 1; }
+#camSection #focalVal { width: auto !important; min-width: 60px; font-size: 16px; color: var(--ds-text); }
+#camSection .field:has(#aspect) { grid-template-columns: 96px 1fr; align-items: center; }
+
+/* camera view: background follows the theme (rendering.js), text back button, shortcut row under the shot */
+body.camview #btnBackEditor { top: 16px; left: 16px; height: 40px; gap: 8px; padding: 8px 16px; border: 0; border-radius: var(--ds-radius-sm);
+  background: none; font-size: 16px; line-height: 22px; font-weight: 500; color: var(--ds-text); }
+body.camview #btnBackEditor:hover { background: var(--ds-on-surface); }
+body.camview #btnBackEditor svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+body.camview #btnBackEditor kbd { display: none; }
+body.camview #camHint { left: 0; right: 0; bottom: auto; display: flex; justify-content: center; align-items: center; gap: 8px;
+  font-size: 16px; font-weight: 400; color: var(--ds-text); }
+body.camview #camHint b { font-weight: 400; margin-right: 8px; }
+body.camview #camHint b:not(:first-child) { margin-left: 16px; padding-left: 24px; border-left: 1px solid var(--ds-text-low); }
+body.camview #camHint > span { display: inline-flex; align-items: center; gap: 6px; }
+body.camview #camHint kbd { order: 0; display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border: 1px solid var(--ds-text); border-radius: 10px;
+  color: var(--ds-text); font-size: 16px; line-height: 1; background: none; }
+body.camview #camHint kbd { gap: 6px; }
+body.camview #camHint kbd svg { width: 16px; height: 16px; color: currentColor; }
+#outliner .camRow.selected #camSummary { color: var(--ds-on-selected); opacity: .8; }
+/* shot camera: its hint text belongs to the camera block, the divider comes after it */
+#camSection:not([hidden]) { border-bottom: 0; padding-bottom: 0; }
+#camSection:not([hidden]) ~ #context > p.hint:first-child { margin: 0 -16px 16px !important; padding: 8px 16px 16px; border-bottom: 1px solid var(--ds-line); font-size: 13px; }
+
+/* ---------- welcome modal (Figma "Welcome to Dollhaus!"): pink carousel left, name + tool right ---------- */
+#navAsk { background: rgba(0, 0, 0, .7); }
+#navAsk .welcomeBox { width: min(960px, 100%); padding: 32px; display: grid; grid-template-columns: 512fr 352fr; gap: 32px; border: 0;
+  border-radius: var(--ds-radius-sm); background: var(--ds-surface); color: var(--ds-text); box-shadow: var(--ds-float);
+  max-height: calc(100vh - 48px); overflow: auto; box-sizing: border-box; }
+.welcomeArt { position: relative; background: #fecceb; border-radius: 8px; min-height: 535px; overflow: hidden; }
+.welcomeSlide { position: absolute; inset: 0; opacity: 0; transition: opacity .4s; background: center / cover no-repeat; }
+.welcomeSlide.on { opacity: 1; }
+.welcomeDots { position: absolute; left: 0; right: 0; bottom: 20px; display: flex; justify-content: center; gap: 12px; }
+#navAsk .welcomeDots button { width: 8px; height: 8px; min-width: 0; padding: 0; border: 0; border-radius: 999px; background: #48494a; transition: width .2s; }
+#navAsk .welcomeDots button.on { width: 24px; background: #ffffff; }
+.welcomeBody { display: flex; flex-direction: column; justify-content: center; gap: 32px; min-width: 0; }
+.welcomeHead { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.welcomeBird { width: 77px; height: 56px; margin-bottom: 24px; }
+#navAsk .welcomeHead h1 { margin: 0 0 8px; font-size: 28px; line-height: 36px; font-weight: 500; color: var(--ds-text); }
+#navAsk .welcomeHead p { margin: 0; font-size: 14px; line-height: 18px; color: var(--ds-text); }
+.welcomeFields { display: flex; flex-direction: column; gap: 20px; }
+.welcomeField { display: flex; flex-direction: column; gap: 8px; }
+.welcomeField > span { margin-bottom: 4px; }
+.welcomeField > label, .welcomeField > span { font-size: 16px; line-height: 22px; font-weight: 500; color: var(--ds-text); }
+/* the same look as the side panel's text fields */
+#navAsk #wizName { height: 48px; box-sizing: border-box; padding: 0 14px; font-size: 15px; border-radius: var(--ds-radius-sm);
+  background: var(--ds-field); color: var(--ds-text); border: 1px solid transparent; }
+#navAsk #wizName:focus { outline: none; border-color: var(--ds-line-strong); }
+#navAsk .navAskOpts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+#navAsk .navAskOpts button { height: 78px; padding: 12px; gap: 8px; flex-direction: column; justify-content: center; border-radius: var(--ds-radius-sm);
+  background: transparent; border: 1px solid var(--ds-line); color: var(--ds-text); }
+#navAsk .navAskOpts button b { font-size: 16px; line-height: 22px; font-weight: 500; }
+#navAsk .navAskOpts button img { width: 24px; height: 24px; }
+#navAsk .navAskOpts button:hover { background: var(--ds-on-surface); border-color: var(--ds-line); }
+#navAsk .navAskOpts button.on, #navAsk .navAskOpts button.on:hover { background: var(--ds-selected); border-color: transparent; color: var(--ds-on-selected); }
+#navAsk .navAskOpts button:focus-visible { outline: 2px solid var(--ds-highlight); outline-offset: 2px; }
+#navAsk .navAskOpts button:focus:not(:focus-visible) { outline: none; }
+#navAsk #wizGo { width: 100%; height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: var(--ds-radius-sm);
+  background: var(--ds-highlight); color: var(--ds-on-highlight); font-size: 16px; line-height: 22px; font-weight: 500; }
+#navAsk #wizGo svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 800px) {
+  #navAsk .welcomeBox { width: min(440px, 100%); grid-template-columns: 1fr; padding: 24px 20px; }
+  .welcomeArt { display: none; }
+  #navAsk .navAskOpts { gap: 8px; }
+}
