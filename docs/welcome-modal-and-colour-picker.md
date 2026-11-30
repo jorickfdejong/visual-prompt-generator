@@ -1,8 +1,8 @@
 # Welcome modal and skin colour picker
 
-Both were built in the "Apply Figma design system to prototype" thread (26–28 Nov 2026) and are in this folder on the branch `add-welcome-modal-and-colour-picker`, made from the latest `main` (which already has the 27 Nov design system). They are the same code as the [private preview](https://claude.ai/artifact/AAgjR5rhArnxjm1ATD35Ka) as of 28 Nov.
+Both were built in the "Apply Figma design system to prototype" thread (26–28 Nov 2026) and are in this folder on the branch `claude/project-thread-vpvf2k` (pull request #22), made from the latest `main` (which already has the 27 Nov design system). They are the same code as the [private preview](https://claude.ai/artifact/AAgjR5rhArnxjm1ATD35Ka) as of 28 Nov.
 
-**Not committed or on GitHub yet.** The changes are in the folder but not committed. See "Getting it into the repo" below.
+**Not merged yet.** It is waiting in pull request #22. See "Getting it into the repo" below.
 
 ## How to run it
 
@@ -39,4 +39,4 @@ Screenshots: `docs/previews/colour-picker/skin-colour-picker.png` (an earlier ve
 
 Three files changed compared with `main`: `design-system.css`, `js/doll-haus-ui.js` and `js/new-file-wizard.js`. Nothing else in the app was touched. The screenshots in `docs/previews/` and this note are new files.
 
-To share it with the team, ask Claude to commit these three files on the `add-welcome-modal-and-colour-picker` branch, push it and open a pull request. Follow the team rules in `CLAUDE.md`: mention in the group chat that `design-system.css` changes, and have a teammate try it before merging.
+It is open as pull request #22 on GitHub. Follow the team rules in `CLAUDE.md`: mention in the group chat that `design-system.css` changes, and have a teammate try it before merging.
