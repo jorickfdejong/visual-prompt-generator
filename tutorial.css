@@ -3,7 +3,7 @@
 #tutRing {
   position: absolute; left: 0; top: 0; display: none; pointer-events: none;
   border: 2px solid var(--accent); border-radius: 10px;
-  box-shadow: 0 0 0 100vmax rgba(10, 12, 15, .62), 0 0 14px 2px rgba(240, 160, 75, .55);
+  box-shadow: 0 0 0 100vmax rgba(10, 12, 15, .62), 0 0 14px 2px rgba(254, 127, 201, .55);
   transition: transform .2s ease, width .2s ease, height .2s ease;
 }
 #tutArrow { position: absolute; left: 0; top: 0; width: 32px; height: 40px; pointer-events: none; }
@@ -32,7 +32,7 @@
 #tutTasks i { flex: none; width: 17px; height: 17px; margin-top: 1px; border: 1.5px solid var(--muted); border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; }
 #tutTasks li.done { color: var(--text); }
 #tutTasks li.done i { background: var(--ok); border-color: var(--ok); color: #1d1f23; }
-#tutCard #tutTasks .tutNote { display: block; margin: 2px 0 4px; padding: 7px 10px; border-left: 3px solid var(--accent); border-radius: 4px; background: rgba(240, 160, 75, .14); font-weight: 600; }
+#tutCard #tutTasks .tutNote { display: block; margin: 2px 0 4px; padding: 7px 10px; border-left: 3px solid var(--accent); border-radius: 4px; background: rgba(254, 127, 201, .14); font-weight: 600; }
 #tutCard .tutHint { color: var(--accent); font-size: 12px; }
 .tutBtns { display: flex; gap: 8px; align-items: center; }
 .tutBtns button { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
@@ -108,7 +108,7 @@
 #tutGesture[hidden] { display: none; }
 #tutGesture.busy { opacity: .25; }
 #tutGesture.done { opacity: 0; transition: none; }   /* the task is done: the drawing goes at once */
-#tutGesture .tgPulse { position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; border-radius: 50%; border: 2px dashed var(--accent); background: rgba(240, 160, 75, .12); animation: tgPulse 1.6s ease-out infinite; }
+#tutGesture .tgPulse { position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; border-radius: 50%; border: 2px dashed var(--accent); background: rgba(254, 127, 201, .12); animation: tgPulse 1.6s ease-out infinite; }
 #tutGesture svg { position: absolute; left: -60px; top: -40px; width: 120px; height: 80px; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
 #tutGesture .tgMouse rect, #tutGesture .tgMouse path { stroke: #fff; stroke-width: 2; }
 #tutGesture .tgMouse rect:first-child { fill: rgba(29, 31, 35, .85); }
@@ -132,6 +132,6 @@
 @media (prefers-reduced-motion: reduce) { #tutGesture *, #tutGesture { animation: none !important; transition: none; } }
 #tutRing.tutRound { border-radius: 28px; border-style: dashed; animation: tgRing 1.6s ease-in-out infinite; }
 #tutRoot:has(.tutRound) #tutGesture .tgPulse { display: none; }   /* the ring itself is the focus now */
-@keyframes tgRing { 50% { border-color: rgba(240, 160, 75, .35); } }
+@keyframes tgRing { 50% { border-color: rgba(254, 127, 201, .35); } }
 @media (prefers-reduced-motion: reduce) { #tutRing.tutRound { animation: none; } }
 #tutGesture:has(.tgPad) .tgLabel { top: 28px; }

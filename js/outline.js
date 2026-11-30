@@ -62,7 +62,7 @@ export function renderOutline(w, h) {
   renderer.autoClear = false;
   renderer.shadowMap.enabled = false;
   for (const o of objs) {
-    maskMat.uniforms.color.value.copy(brightAccent(o.accent));
+    maskMat.uniforms.color.value.set('#fe7fc9');   // selected: the brand pink
     if (!selObjs().includes(o)) maskMat.uniforms.color.value.set('#ffffff');   // only hovered
     for (const m of o.meshes) {
       const own = m.material, tex = own.map;

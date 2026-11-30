@@ -1,7 +1,7 @@
 /* export button: top right of the sidebar */
 #sideHead { display: flex; justify-content: flex-end; padding: 8px 14px; border-bottom: 1px solid var(--line); flex: none; }
-#btnExport { width: 100%; padding: 9px 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600; border-color: var(--accent); background: rgba(240,160,75,.12); }
-#btnExport:hover { border-color: var(--accent); background: rgba(240,160,75,.22); }
+#btnExport { width: 100%; padding: 9px 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600; border-color: var(--accent); background: rgba(254,127,201,.12); }
+#btnExport:hover { border-color: var(--accent); background: rgba(254,127,201,.22); }
 #btnExport svg { color: var(--accent); }
 #btnExport:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 #btnExport svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -37,7 +37,7 @@ details#exportShot .exportTop section { padding-top: 0; }
 .promptCardHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%; }
 .promptCardHead h3 { min-width: 0; padding-top: 3px; }
 .promptCardHead button { flex: none; padding: 2px 8px; font-size: 12px; }
-/* few details: an orange label that says so */
+/* few details: a pink label that says so */
 .promptCard .promptCardFew { display: flex; align-items: center; gap: 5px; padding: 2px 8px 2px 5px; border-radius: 999px; background: var(--accent); color: #1d1f23; font-size: 12px; font-weight: 600; }
 .promptCardFew::before { content: "!"; display: grid; place-items: center; flex: none; width: 13px; height: 13px; border-radius: 50%; background: #1d1f23; color: var(--accent); font-size: 10px; font-weight: 700; }
 .promptCard .promptCardFew[hidden] { display: none; }
@@ -55,7 +55,7 @@ details#exportShot .exportTop section { padding-top: 0; }
 .promptCard .promptCardFew { white-space: nowrap; }
 .promptCardHead h3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
 .promptCard.peek h3 { -webkit-line-clamp: none; }
-#sparseWarning { margin: 12px 0 0; padding: 13px 16px; font-size: 17px; border: 1px solid rgba(240,160,75,.45); border-radius: var(--radius); background: rgba(240,160,75,.1); font-weight: 600; }
+#sparseWarning { margin: 12px 0 0; padding: 13px 16px; font-size: 17px; border: 1px solid rgba(254,127,201,.45); border-radius: var(--radius); background: rgba(254,127,201,.1); font-weight: 600; }
 .modalBox footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
 /* generate prompt wizard: steps along the top, one page at a time, Back / Next at the bottom */
 .wizSteps { list-style: none; margin: 0; padding: 10px 14px; display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; }

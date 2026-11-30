@@ -7,7 +7,7 @@ export const $ = (s) => document.querySelector(s);
 export const HELPER = 1;                       // layer for editor-only things (shot camera never renders it)
 export const DEG = Math.PI / 180;
 export const ASPECTS = { '1:1': 1, '4:3': 4 / 3, '3:2': 3 / 2, '16:9': 16 / 9, '9:16': 9 / 16, '2:3': 2 / 3 };
-export const ACCENTS = ['#e4572e', '#29b6f6', '#66bb6a', '#ab47bc', '#ffa726', '#26a69a', '#ec407a', '#8d6e63'];
+export const ACCENTS = ['#fe7fc9', '#29b6f6', '#66bb6a', '#ab47bc', '#ffa726', '#26a69a', '#ec407a', '#8d6e63'];
 export const DOLL_HEIGHT = 1.75;
 // autosave is per browser tab (sessionStorage survives reloads of that tab); the old shared localStorage slot is migrated once
 export const STORE_SCENE = 'vpg.scene.v1';

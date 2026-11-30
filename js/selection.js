@@ -29,7 +29,7 @@ function showHandles() {
   if (!o) return;
   const mine = (h) => !!state.joint && h.userData.handle === state.joint;
   const on = activeDot && o.handles.includes(activeDot) && mine(activeDot) ? activeDot : o.handles.find(mine);
-  o.handles.forEach((h) => { h.visible = !!h.userData.handle; h.material.color.set(h === on ? '#ffffff' : '#ff9f43'); });
+  o.handles.forEach((h) => { h.visible = !!h.userData.handle; h.material.color.set(h === on ? '#ffffff' : '#fe7fc9'); });
 }
 // point the gizmo at whatever is selected: move + rotate together, or scale
 export function updateGizmo() {
@@ -199,7 +199,7 @@ export function enterEdit(o) {
 export function exitEdit({ restoreView = true } = {}) {
   const o = state.editing;
   if (!o) return;
-  o.handles.forEach((h) => { h.visible = false; h.material.color.set('#ff9f43'); });
+  o.handles.forEach((h) => { h.visible = false; h.material.color.set('#fe7fc9'); });
   applyDim(false);
   if (overviewView && restoreView) { editCam.position.copy(overviewView.pos); orbit.target.copy(overviewView.target); orbit.update(); }
   overviewView = null;
@@ -243,15 +243,13 @@ export function renderHelp() {
   const nav = rows([...VIEW_KEYS, ['1-5', 'Switch between views']]);
   const html = state.mode === 'edit'
     ? `<h3>Edit mode — ${esc(state.editing.details.name)}</h3>
-       <p>Drag a body part or orange dot to pose the doll. Click a joint or body part to show its three rotation rings. Drag empty space or use the middle mouse button to orbit.</p>
+       <p>Drag a body part or pink dot to pose the doll. Click a joint or body part to show its three rotation rings. Drag empty space or use the middle mouse button to orbit.</p>
        <h4>Keys</h4>${rows([['Click', 'Select a joint or click elsewhere to stop editing'], ['Ctrl + Z', 'Undo'], ['Ctrl + Y', 'Redo'], ['Esc', 'Deselect the joint, press again to finish']])}
        <h4>View</h4>${nav}`
     : `<h3>Controls</h3>
-       <label for="helpShortcutPreset">Keyboard shortcuts</label>
-       <select id="helpShortcutPreset">
-         <option value="">Default</option>
-         ${Object.entries(SHORTCUT_PRESETS).map(([key, preset]) => `<option value="${key}"${key === shortcutPreset() ? ' selected' : ''}>${preset.label}</option>`).join('')}
-       </select>
+       <div class="helpPresets" role="radiogroup" aria-label="Keyboard shortcuts">
+         ${Object.entries(SHORTCUT_PRESETS).map(([key, preset]) => `<button type="button" role="radio" data-preset="${key}" aria-checked="${key === shortcutPreset()}"${key === shortcutPreset() ? ' class="on"' : ''}><img src="assets/tool-logos/${key}.svg" width="20" height="20" alt=""><span>${preset.label}</span></button>`).join('')}
+       </div>
        <button id="btnTutorial">Start the tutorial</button>
        <h4>View</h4>${nav}
        <h4>Selecting</h4>${rows([['Shift + Click', 'Add/remove selection'], ['Ctrl + A', 'Select all objects']])}
@@ -261,10 +259,12 @@ export function renderHelp() {
   $('#helpPanel').innerHTML = html;
 }
 document.addEventListener('vpg:shortcut-preset', renderHelp);
-$('#helpPanel').addEventListener('change', (event) => {
-  if (event.target.id !== 'helpShortcutPreset') return;
-  setShortcutPreset(event.target.value);
-  $('#helpShortcutPreset').focus();
+// the keyboard shortcut tiles: picking one swaps the shortcuts (the panel is drawn again, so focus the new tile)
+$('#helpPanel').addEventListener('click', (event) => {
+  const tile = event.target.closest('.helpPresets [data-preset]');
+  if (!tile) return;
+  setShortcutPreset(tile.dataset.preset);
+  $(`#helpPanel .helpPresets [data-preset="${tile.dataset.preset}"]`)?.focus();
 });
 export function toggleHelp(open = $('#helpPanel').hidden) {
   $('#helpPanel').hidden = !open;

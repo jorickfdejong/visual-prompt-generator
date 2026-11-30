@@ -92,7 +92,7 @@ function draw(points, connections) {
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   ctx.clearRect(0, 0, w, h);
   if (!points) return;
-  ctx.strokeStyle = '#f0a04b';
+  ctx.strokeStyle = '#fe7fc9';
   ctx.lineWidth = Math.max(2, w / 260);
   ctx.beginPath();
   for (const { start, end } of connections) {

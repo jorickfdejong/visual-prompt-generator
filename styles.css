@@ -5,7 +5,7 @@
   --line: #3a3f46;
   --text: #e8e6e3;
   --muted: #9aa0a8;
-  --accent: #f0a04b;
+  --accent: #fe7fc9;
   --accent-2: #4ba3f0;
   --danger: #e2574c;
   --ok: #5cbf7a;
@@ -175,7 +175,7 @@ details.transform { margin: 4px 0; padding: 4px 0 12px; }
 }
 .tfField input::-webkit-outer-spin-button, .tfField input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 body.scrubbing, body.scrubbing * { cursor: ew-resize !important; }
-#selBox { position: absolute; display: none; border: 1px dashed var(--accent); background: rgba(240,160,75,.12); pointer-events: none; z-index: 2; }
+#selBox { position: absolute; display: none; border: 1px dashed var(--accent); background: rgba(254,127,201,.12); pointer-events: none; z-index: 2; }
 /* help: "?" button bottom-left of the viewport, panel opens above it */
 #help { position: absolute; left: 10px; bottom: 10px; z-index: 5; }
 body.camview #help { display: none; }
