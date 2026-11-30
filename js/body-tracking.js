@@ -1,15 +1,14 @@
 import { $, state } from './state.js';
 import { flushPendingSave, markDirty } from './prompt-panel.js';
-import { canTrackBody, createBodyPose, visibleLandmark } from './body-pose.js';
+import { BODY_LANDMARKS, canTrackBody, createBodyPose, visibleLandmark } from './body-pose.js';
 import { listenForCapture, supportsVoiceCapture } from './voice-capture.js';
 import { applyCapturedPose, createPoseHistory } from './pose-history.js';
 import { enterEdit } from './selection.js';
 import { markCustomPosture } from './left-panel.js';
 
 const visionPackage = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
-const model = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+const model = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task';
 const button = $('#btnBodyTracking');
-const captureButton = $('#btnCapturePose');
 const voiceStatus = $('#bodyVoiceStatus');
 const voiceHeard = $('#bodyVoiceHeard');
 const status = $('#bodyTrackingStatus');
@@ -20,7 +19,7 @@ const ctx = canvas.getContext('2d');
 let session = null;
 const capturedDolls = new WeakSet();
 if (!supportsVoiceCapture) {
-  voiceStatus.textContent = 'Voice recognition is unavailable in this browser. Use Capture Pose instead.';
+  voiceStatus.textContent = 'Voice recognition is unavailable in this browser. Click to capture.';
 }
 
 function message(text) {
@@ -39,7 +38,6 @@ function updateButton() {
   const doll = state.selected?.obj;
   button.textContent = session ? 'Stop body tracking'
     : capturedDolls.has(doll) ? 'Resume Tracking' : 'Start body tracking';
-  captureButton.hidden = !session;
 }
 
 export function recordDisplayedBodyPose() {
@@ -98,6 +96,7 @@ function draw(points, connections) {
   ctx.lineWidth = Math.max(2, w / 260);
   ctx.beginPath();
   for (const { start, end } of connections) {
+    if (!BODY_LANDMARKS.has(start) || !BODY_LANDMARKS.has(end)) continue;
     const a = points[start], b = points[end];
     if (!visibleLandmark(a) || !visibleLandmark(b)) continue;
     ctx.moveTo(a.x * w, a.y * h);
@@ -105,7 +104,8 @@ function draw(points, connections) {
   }
   ctx.stroke();
   ctx.fillStyle = '#fff';
-  for (const p of points) {
+  for (const index of BODY_LANDMARKS) {
+    const p = points[index];
     if (!visibleLandmark(p)) continue;
     ctx.beginPath();
     ctx.arc(p.x * w, p.y * h, Math.max(2, w / 190), 0, 2 * Math.PI);
@@ -117,7 +117,7 @@ function track(current, time) {
   if (session !== current) return;
   if (!panelOpen() || state.editing !== current.doll || current.doll.hidden) { stop(); return; }
   try {
-    if (video.readyState >= 2 && video.currentTime !== current.videoTime && time - current.inferenceTime >= 40) {
+    if (video.readyState >= 2 && video.currentTime !== current.videoTime && time - current.inferenceTime >= 32) {
       current.videoTime = video.currentTime;
       current.inferenceTime = time;
       const result = current.detector.detectForVideo(video, time);
@@ -129,9 +129,9 @@ function track(current, time) {
         current.moved = true;
         capturedDolls.delete(current.doll);
         current.lastPose = time;
-        if (status.textContent !== 'No pose detected. Try again.') message('Tracking your pose.');
+        if (status.textContent !== 'No pose detected. Try again.') message('Tracking your pose. Click to capture.');
       } else if (time - current.lastPose > 350) {
-        message('Pose lost. Step back so your shoulders and hips are in view.');
+        message('Pose lost. Move so both shoulders are in view.');
       }
     } else if (time - current.inferenceTime > 1500) {
       draw(null, []);
@@ -163,7 +163,7 @@ async function startVoice(current) {
     if (session !== current) return;
     const reason = error.name === 'NotAllowedError' ? 'Microphone access was denied.'
       : error.name === 'NotFoundError' ? 'No microphone was found.' : 'The microphone could not start.';
-    voiceStatus.textContent = reason + ' Use Capture Pose instead.';
+    voiceStatus.textContent = reason + ' Click to capture.';
     return;
   }
   if (session !== current) return;
@@ -194,7 +194,7 @@ async function start() {
   message('Waiting for camera permission…');
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
-      audio: false, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: false, video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
     });
     if (session !== current) { release(stream); return; }
     current.stream = stream;
@@ -219,7 +219,7 @@ async function start() {
     if (session !== current) { detector.close(); return; }
     current.detector = detector;
     current.connections = PoseLandmarker.POSE_CONNECTIONS;
-    message('Step back so your full body is in view.');
+    message('Keep both shoulders in view to start tracking.');
     current.frame = requestAnimationFrame((time) => track(current, time));
   } catch (error) {
     if (session !== current) return;
@@ -233,10 +233,23 @@ button.addEventListener('click', () => {
   if (session) stop(session.moved ? 'Tracking stopped. The doll keeps its last pose.' : 'Tracking stopped.');
   else start();
 });
-captureButton.addEventListener('click', () => {
+function isCaptureClick(event) {
+  return session && event.button === 0 && !button.contains(event.target);
+}
+
+// Prevent the same gesture from orbiting, changing selection or activating a control.
+for (const type of ['pointerdown', 'pointerup']) {
+  window.addEventListener(type, (event) => {
+    if (isCaptureClick(event)) event.stopImmediatePropagation();
+  }, true);
+}
+window.addEventListener('click', (event) => {
+  if (!isCaptureClick(event)) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
   const current = session;
-  if (current) capturePose(current, current.history.at(performance.now()));
-});
+  capturePose(current, current.history.at(performance.now()));
+}, true);
 const observer = new MutationObserver(syncPanel);
 observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 observer.observe($('#side'), { attributes: true, attributeFilter: ['data-tab'] });

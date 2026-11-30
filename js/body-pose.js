@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 
 const SIDE = [
-  ['L', 11, 13, 15, 19, 23, 25, 27, 31],
-  ['R', 12, 14, 16, 20, 24, 26, 28, 32],
+  ['L', 11, 13, 15, 19, 17, 23, 25, 27, 29, 31],
+  ['R', 12, 14, 16, 20, 18, 24, 26, 28, 30, 32],
 ];
+export const BODY_LANDMARKS = new Set([0, 7, 8, 21, 22, ...SIDE.flatMap(([, ...ids]) => ids)]);
 const DOWN = new THREE.Vector3(0, -1, 0);
 const UP = new THREE.Vector3(0, 1, 0);
 const FORWARD = new THREE.Vector3(0, 0, 1);
@@ -16,7 +17,7 @@ export function canTrackBody(doll) {
 }
 
 export function visibleLandmark(point) {
-  return !!point && (point.visibility ?? 1) >= 0.55;
+  return !!point && Math.min(point.visibility ?? 1, point.presence ?? 1) >= 0.55;
 }
 
 export function createBodyPose(doll) {
@@ -24,66 +25,89 @@ export function createBodyPose(doll) {
   const rootRotation = new THREE.Quaternion();
   const relative = new THREE.Quaternion();
   const target = new THREE.Quaternion();
+  const currentAxis = new THREE.Vector3();
   const matrix = new THREE.Matrix4();
   let previousTime = null;
+  let elapsed = 0;
   const midpoint = (a, b) => a && b ? a.clone().lerp(b, 0.5) : null;
   const direction = (a, b) => a && b ? b.clone().sub(a) : null;
   const usable = (v) => v && v.lengthSq() > 1e-6;
 
-  function orient(name, right, up, weight) {
-    if (!usable(right) || !usable(up)) return;
-    const x = right.normalize();
-    const z = new THREE.Vector3().crossVectors(x, up);
-    if (!usable(z)) return;
+  function smooth(joint, rotation) {
+    const delta = joint.quaternion.angleTo(rotation);
+    // Damp small fluctuations and catch up faster when the user changes pose.
+    const timeConstant = THREE.MathUtils.lerp(120, 50, Math.min(delta / 0.65, 1));
+    joint.quaternion.slerp(rotation, 1 - Math.exp(-elapsed / timeConstant));
+  }
+
+  function orient(name, right, up) {
+    if (!usable(right) || !usable(up)) return false;
+    const y = up.normalize();
+    const z = new THREE.Vector3().crossVectors(right.normalize(), y);
+    // Nearly parallel landmarks cannot reliably describe a rotation.
+    if (z.lengthSq() < 0.09) return false;
     z.normalize();
-    const y = new THREE.Vector3().crossVectors(z, x);
+    const x = new THREE.Vector3().crossVectors(y, z);
     target.setFromRotationMatrix(matrix.makeBasis(x, y, z));
     const joint = joints[name];
     joint.parent.getWorldQuaternion(relative).invert().multiply(rootRotation);
-    joint.quaternion.slerp(relative.multiply(target), weight);
+    smooth(joint, relative.multiply(target));
+    return true;
   }
 
-  function aim(name, from, to, axis, weight) {
-    const vector = direction(from, to);
-    if (!usable(vector)) return;
+  function aimDirection(name, vector, axis) {
+    if (!usable(vector)) return false;
     const joint = joints[name];
     joint.parent.getWorldQuaternion(relative).invert().multiply(rootRotation);
-    target.setFromUnitVectors(axis, vector.normalize().applyQuaternion(relative));
-    joint.quaternion.slerp(target, weight);
+    // Update the limb's direction without inventing a new twist each frame.
+    currentAxis.copy(axis).applyQuaternion(joint.quaternion);
+    const goal = vector.clone().normalize().applyQuaternion(relative);
+    target.setFromUnitVectors(currentAxis, goal).multiply(joint.quaternion);
+    smooth(joint, target);
+    return true;
   }
+
+  const aim = (name, from, to, axis) => aimDirection(name, direction(from, to), axis);
 
   return (landmarks, time) => {
     // MediaPipe image axes point down and away. The doll stands along +Y and faces +Z.
-    const points = landmarks?.map((p) => visibleLandmark(p) && [p.x, p.y, p.z].every(Number.isFinite)
-      ? new THREE.Vector3(p.x, -p.y, -p.z) : null);
+    const points = landmarks?.map((p, index) =>
+      BODY_LANDMARKS.has(index) && visibleLandmark(p) && [p.x, p.y, p.z].every(Number.isFinite)
+        ? new THREE.Vector3(p.x, -p.y, -p.z) : null);
     const shoulders = midpoint(points?.[11], points?.[12]);
+    if (!shoulders) return false;
     const hips = midpoint(points?.[23], points?.[24]);
     const up = direction(hips, shoulders);
-    if (!usable(up)) return false;
 
-    const elapsed = previousTime === null ? 40 : Math.min(time - previousTime, 60);
+    elapsed = previousTime === null ? 40 : THREE.MathUtils.clamp(time - previousTime, 0, 80);
     previousTime = time;
-    const weight = 1 - Math.exp(-Math.max(elapsed, 0) / 95);
     root.getWorldQuaternion(rootRotation);
-    orient('pelvis', direction(points[24], points[23]), up, weight);
-    joints.spine.quaternion.slerp(NEUTRAL, weight);
-    orient('chest', direction(points[12], points[11]), up, weight);
+    if (usable(up)) orient('pelvis', direction(points[24], points[23]), up);
+    smooth(joints.spine, NEUTRAL);
+    orient('chest', direction(points[12], points[11]), usable(up) ? up : UP.clone());
 
     const ears = midpoint(points[7], points[8]);
-    aim('neck', shoulders, ears, UP, weight);
+    aim('neck', shoulders, ears, UP);
     const headRight = direction(points[8], points[7]);
     const headForward = direction(ears, points[0]);
     if (usable(headRight) && usable(headForward)) {
-      orient('head', headRight, headForward.cross(headRight), weight);
+      orient('head', headRight, headForward.cross(headRight));
     }
 
-    for (const [side, shoulder, elbow, wrist, finger, hip, knee, ankle, toe] of SIDE) {
-      aim('shoulder' + side, points[shoulder], points[elbow], DOWN, weight);
-      aim('elbow' + side, points[elbow], points[wrist], DOWN, weight);
-      aim('wrist' + side, points[wrist], points[finger], DOWN, weight);
-      aim('hip' + side, points[hip], points[knee], DOWN, weight);
-      aim('knee' + side, points[knee], points[ankle], DOWN, weight);
-      aim('ankle' + side, points[ankle], points[toe], FORWARD, weight);
+    for (const [side, shoulder, elbow, wrist, index, pinky, hip, knee, ankle, heel, toe] of SIDE) {
+      aim('shoulder' + side, points[shoulder], points[elbow], DOWN);
+      aim('elbow' + side, points[elbow], points[wrist], DOWN);
+      const hand = midpoint(points[index], points[pinky]) ?? points[index] ?? points[pinky];
+      const acrossHand = side === 'L' ? direction(points[index], points[pinky]) : direction(points[pinky], points[index]);
+      const palmKnown = acrossHand && acrossHand.lengthSq() >= 0.0004
+        && orient('wrist' + side, acrossHand, direction(hand, points[wrist]));
+      if (!palmKnown) aim('wrist' + side, points[wrist], hand, DOWN);
+      // Keep the last leg and foot rotations when the ankle leaves the frame.
+      if (points[ankle]) {
+        aim('hip' + side, points[hip], points[knee], DOWN);
+        aim('knee' + side, points[knee], points[ankle], DOWN);
+        aim('ankle' + side, points[heel] ?? points[ankle], points[toe], FORWARD);
+      }
     }
     return true;
   };
