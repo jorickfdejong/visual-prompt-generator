@@ -447,7 +447,8 @@ export function bindImagePanel(el, o) {
   };
 }
 
-const DETAIL_POSES = ['Stand', 'T-pose', 'Sit', 'Walk', 'Point'];
+const QUICK_POSES = ['Sit', 'Walk'];   // applied with a button while posing
+const DETAIL_POSES = ['Stand', 'Sit', 'Walk', 'Point'];   // T-pose is left out of the choices (mannequin.js keeps it, so older scenes still load)
 const postureLabel = (name) => name === 'Stand' ? 'default' : name;
 function posturePreset(o) {
   if (o.details.customPosture) return 'Custom';
@@ -667,25 +668,37 @@ export function multiDetails(objs) {
 
 function renderEditPanel(el, o) {
   const editing = state.editing === o;
-  const preset = posturePreset(o);
+  const side = el.closest('#editSide');
+  // not posing yet: only one big Change posture button (body tracking, presets and Done show once posing starts)
+  side.querySelector('#bodyTracking').hidden = !editing;
+  side.querySelector('#btnSubmitPosture')?.remove();
+  if (!editing) {
+    side.removeAttribute('aria-labelledby');
+    side.setAttribute('aria-label', 'Posture');
+    el.innerHTML = `<button id="btnEditPosture" class="postureStart" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/></svg>Change posture</button>`;
+    el.querySelector('#btnEditPosture').addEventListener('click', () => enterEdit(o));
+    return;
+  }
+  side.removeAttribute('aria-label');
+  side.setAttribute('aria-labelledby', 'postureTitle');
   const actions = `<div class="postureActions">
-    <button id="btnMirror" class="icon" type="button" aria-label="Mirror left to right" title="Mirror left to right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M9 6l-6 12h6zM15 6l6 12h-6z"/></svg></button>
-    <button id="btnResetPose" class="icon" type="button" aria-label="Reset posture" title="Reset posture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 5v7h7"/></svg></button>
-    ${editing ? '<button id="btnSubmitPosture" class="icon primary" type="button" aria-label="Submit posture" title="Submit posture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>' :
-      '<button id="btnEditPosture" class="icon" type="button" aria-label="Edit posture" title="Edit posture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/></svg></button>'}
+    <button id="btnMirror" class="icon" type="button" aria-label="Mirror left to right" title="Mirror left to right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M9 6l-6 12h6zM15 6l6 12h-6z"/></svg>Mirror</button>
+    <button id="btnResetPose" class="icon" type="button" aria-label="Reset posture" title="Reset posture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 5v7h7"/></svg>Reset</button>
   </div>`;
-  el.innerHTML = `<h2 id="postureTitle">Changing posture of <span id="postureDollName" style="color:var(--accent);text-transform:none;letter-spacing:0">${esc(o.details.name)}</span></h2>
-    <div class="field"><span>Posture</span><div class="row postureValueRow"><span class="postureValue hint">${postureLabel(preset)}</span>${actions}</div></div>
-    ${editing ? `<fieldset class="postureChoices"><legend class="postureChoicesLabel">Posture presets</legend>${postureOptions([...DETAIL_POSES, 'Custom'], preset)}</fieldset>` : ''}`;
-  el.querySelector('#btnEditPosture')?.addEventListener('click', () => enterEdit(o));
-  el.querySelector('.postureChoices')?.addEventListener('change', ({ target }) => {
-    if (target.value === 'Custom') markCustomPosture(o);
-    else setPose(o, target.value);
-    el.querySelector('.postureValue').textContent = postureLabel(posturePreset(o));
+  // quick poses are buttons that apply once (Reset goes back to standing); Start body tracking follows right under them
+  el.innerHTML = `<h2 id="postureTitle">Changing posture <span id="postureDollName" style="color:var(--accent);text-transform:none;letter-spacing:0">${esc(o.details.name)}</span></h2>
+    <div class="field"><span>Posture</span><div class="row postureValueRow">${actions}</div></div>
+    <div class="postureApply" role="group" aria-label="Quick poses">${QUICK_POSES.map((name) => `<button type="button" data-pose="${name}">${name}</button>`).join('')}</div>`;
+  el.querySelector('.postureApply').addEventListener('click', ({ target }) => {
+    const name = target.closest('[data-pose]')?.dataset.pose;
+    if (!name) return;
+    setPose(o, name);
     markDirty();
     updateDetailCounts();
   });
-  el.querySelector('#btnSubmitPosture')?.addEventListener('click', () => exitEdit());
+  // while posing: a big Done button under body tracking finishes editing
+  side.insertAdjacentHTML('beforeend', '<button id="btnSubmitPosture" class="primary" type="button">Done</button>');
+  side.querySelector('#btnSubmitPosture').addEventListener('click', () => exitEdit());
   el.querySelector('#btnMirror').onclick = () => { mirrorPose(o); renderContext(); };
   el.querySelector('#btnResetPose').onclick = () => { setPose(o, 'Stand'); markDirty(); renderContext(); updateDetailCounts(); };
 }

@@ -63,6 +63,7 @@ export function render() {
   // camera inset (top right)
   const cr = renderer.domElement.getBoundingClientRect(), ir = inset.getBoundingClientRect();
   const x = ir.left - cr.left + 2, yb = cr.bottom - ir.bottom + 2, iw = ir.width - 4, ih = ir.height - 4;
+  if (iw <= 0 || ih <= 0) return;   // inset hidden (e.g. while posing)
   renderer.setScissorTest(true);
   renderer.setScissor(x, yb, iw, ih);
   renderer.setViewport(x, yb, iw, ih);

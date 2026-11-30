@@ -45,7 +45,7 @@
   color-scheme: light;
 }
 
-/* ---------- buttons: Secondary by default, Primary = dark pill ---------- */
+/* ---------- buttons: Secondary by default, Primary = pink ---------- */
 button {
   background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-round);
   padding: 5px 12px; font-weight: 500; color: var(--ds-text);
@@ -54,11 +54,12 @@ button {
 button:hover:not(:disabled) { background: var(--ds-highlight-low); border-color: var(--ds-line); }
 button:active:not(:disabled) { background: var(--ds-highlight); }
 button:disabled { opacity: 1; color: var(--ds-text-disabled); border-color: var(--ds-text-disabled); }
+/* Primary = the Figma primary button: pink, dark Medium text, 12px corners */
 button.primary {
-  background: var(--ds-dark); border-color: var(--ds-dark); color: var(--ds-text-on-dark); font-weight: 500;
+  background: var(--ds-highlight); border-color: var(--ds-highlight); color: var(--ds-text); font-weight: 500; border-radius: var(--ds-radius-sm);   /* components/button/bg/based/default */
 }
-button.primary:hover:not(:disabled) { background: var(--ds-dark-hover); border-color: var(--ds-dark-hover); }
-button.primary:active:not(:disabled) { background: var(--ds-dark); }
+button.primary:hover:not(:disabled) { background: #ffa2da; border-color: #ffa2da; }   /* …/hover */
+button.primary:active:not(:disabled) { background: #f83ca4; border-color: #f83ca4; }   /* …/pressed */
 button.primary:disabled { background: var(--ds-disabled-bg); border-color: var(--ds-disabled-bg); color: #b2b7b9; }
 button.active { background: var(--ds-highlight); border-color: var(--ds-highlight); color: var(--ds-text); }
 button.danger:hover:not(:disabled) { background: var(--ds-danger-low); border-color: var(--ds-danger); color: var(--ds-danger); }
@@ -176,7 +177,17 @@ body.camview #camHint { color: var(--ds-text); }
 #helpPanel h4 { border-top-color: var(--ds-line); }
 .tutBtns button { border-radius: var(--ds-radius-round); background: var(--ds-surface); border-color: var(--ds-line); }
 .tutBtns .tutGhost { background: none; border-color: transparent; }
-.tutBtns .tutPrimary:not(:disabled) { background: var(--ds-dark); border-color: var(--ds-dark); color: var(--ds-text-on-dark); }
+/* tutorial buttons, from the Figma button component: Next = primary xsmall (32px, Body6 medium 14/18), Skip = tertiary text button */
+.tutBtns .tutPrimary, .tutBtns .tutGhost { height: 32px; padding: 0 12px; border-radius: var(--ds-radius-sm); font-size: 14px; line-height: 18px; font-weight: 500; filter: none; }
+.tutBtns .tutPrimary:not(:disabled) { background: var(--ds-highlight); border-color: var(--ds-highlight); color: var(--ds-text); }   /* components/button/bg/based/default */
+.tutBtns .tutPrimary:hover:not(:disabled) { background: #ffa2da; border-color: #ffa2da; filter: none; }   /* …/hover */
+.tutBtns .tutPrimary:active:not(:disabled) { background: #f83ca4; border-color: #f83ca4; }   /* …/pressed */
+.tutBtns .tutPrimary:disabled { background: var(--ds-disabled-bg); border-color: var(--ds-disabled-bg); color: var(--ds-text-disabled); }   /* …/disabled */
+.tutBtns .tutGhost { color: var(--ds-text-low); }
+.tutBtns .tutGhost:hover { background: var(--ds-highlight-low); color: var(--ds-text); }
+#tutCard button:focus-visible { outline: 2px solid var(--ds-highlight); outline-offset: 2px; }
+/* the last step's Finish: primary default size (48px, Body4 medium 20/24), full width */
+#tutCard #tutNext.tutFinish { height: 48px; padding: 0 24px; border-radius: var(--ds-radius-sm); font-size: 20px; line-height: 24px; font-weight: 500; }
 #tutArrow .edge { stroke: var(--ds-surface); }
 
 /* field labels use the default text colour, like the Figma "Label" */
@@ -404,7 +415,7 @@ details.sec.transform[open] > summary .chev { transform: rotate(180deg); }
 /* skin: dots only (no text field), the last dot opens the colour picker */
 #side .field.dhSkin { align-items: center; }
 #side .field.dhSkin input[data-k="skin"], #side .field.dhSkin input[data-mk="skin"] { display: none; }
-#side .field.dhSkin .swatches { margin: 0; gap: 4px; flex-wrap: nowrap; }
+#side .field.dhSkin .swatches { margin: 0; gap: 4px; flex-wrap: wrap; min-width: 0; }   /* wraps onto a second row instead of widening the panel */
 #side .field.dhSkin .swatch { width: 18px; height: 18px; border-width: 2px; flex: none; }
 .swatch.on { outline: 2px solid var(--ds-highlight); outline-offset: 1px; border-color: var(--ds-surface); }
 /* colour picker dot (Figma: a soft rainbow) */
@@ -560,3 +571,151 @@ body.has-mouse #help #helpPanel { width: 384px; }   /* room for the 14px text on
 #nameLayer b { font-size: 12px; font-weight: 700; }
 .camRow .name, #objectList .name { font-size: 16px; line-height: 22px; }
 #camSummary, #objectList .detailCount { font-size: 12px; line-height: 16px; }
+
+/* name box OK: primary xsmall (32px, Body6 medium 14/18) */
+#nameBox .nameOk { height: 32px; padding: 0 12px; font-size: 14px; line-height: 18px; }
+
+/* posing: Done = primary small (40px, Body5 medium 16/22), full width under body tracking */
+#editSide #btnSubmitPosture { display: block; width: 100%; height: 40px; margin-top: 12px; padding: 0 16px; font-size: 16px; line-height: 22px; }
+
+/* posture presets: a vertical list of the Figma radio button cards
+   (bgOnSurface #f7f9fc, borderRadius/sm 12, padding/sm 12, Body6 bold 14/18, the dot on the right; selected = white with a dark line) */
+#editSide .postureChoices { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; padding: 0; border: 0; }
+#editSide .postureChoices .checkRow { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 12px; margin: 0;
+  min-height: 44px; padding: 0 12px 0 16px; border: 1px solid transparent; border-radius: var(--ds-radius-sm); background: var(--ds-on-surface);
+  color: var(--ds-text); font-size: 14px; line-height: 18px; font-weight: 700; cursor: pointer; transition: background .12s, border-color .12s; }
+#editSide .postureChoices .checkRow:hover { background: var(--ds-highlight-low); }
+#editSide .postureChoices .checkRow:has(input:checked) { background: var(--ds-surface); border-color: var(--ds-line-strong); }   /* color/line/base/default */
+#editSide .postureChoices .checkRow:has(input:focus-visible) { outline: 2px solid var(--ds-highlight); outline-offset: 2px; }
+#editSide .postureChoices input[type=radio] { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--ds-text); }
+
+/* not posing yet: one big Change posture button = outline (highlight) small (40px, Body5 medium 16/22), full width */
+#editSide #btnEditPosture.postureStart { width: 100%; height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px;
+  border: 1px solid #f83ca4; border-radius: var(--ds-radius-sm); background: var(--ds-highlight-low); color: var(--ds-text); font-size: 16px; line-height: 22px; font-weight: 500; }   /* the outline (highlight) button, tinted so it stands out */
+#editSide #btnEditPosture.postureStart:hover { background: #fecceb; border-color: #f83ca4; }
+#editSide #btnEditPosture.postureStart:active { background: var(--ds-highlight); border-color: #a70d54; }
+#editSide #btnEditPosture.postureStart:focus-visible { outline: 2px solid var(--ds-highlight); outline-offset: 2px; }
+#editSide #btnEditPosture.postureStart svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Scene heading: count sits right after the word, in grey */
+#outliner > h2 { justify-content: flex-start; gap: 8px; }
+#outliner > h2 #objCount { color: #8a9296; }
+
+/* posing: quick poses (Sit, Walk) and Start body tracking are the same full-width light buttons that apply once */
+#editSide .postureApply { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 8px; }
+#editSide .postureApply button, #editSide #btnBodyTracking { width: 100%; height: 40px; padding: 0 16px; border: 1px solid #e2e8eb; border-radius: var(--ds-radius-sm);
+  background: #fff; color: var(--ds-text); font-size: 16px; line-height: 22px; font-weight: 500; cursor: pointer; }
+#editSide .postureApply button:hover, #editSide #btnBodyTracking:hover { background: #fee5f5; }
+#editSide .postureApply button:active, #editSide #btnBodyTracking:active { background: #fecceb; }
+#editSide #bodyTracking .row { margin: 0; }
+
+/* Sit and Walk side by side; Start body tracking gets a camera icon (CSS, because body-tracking.js rewrites the button text) */
+#editSide .postureApply { flex-direction: row; }
+#editSide .postureApply button { flex: 1 1 0; min-width: 0; }
+#editSide #btnBodyTracking { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; min-height: 40px; }
+#editSide #btnBodyTracking::before { content: ''; width: 18px; height: 18px; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 10l5-3v10l-5-3z'/%3E%3Crect x='3' y='6' width='12' height='12' rx='2'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 10l5-3v10l-5-3z'/%3E%3Crect x='3' y='6' width='12' height='12' rx='2'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* posing: Mirror and Reset sit at the right end of the Posture row */
+#editSide .postureValueRow { justify-content: flex-end; margin-left: auto; }
+
+/* posing: the posture controls float at the bottom of the view instead of Add / Move / Scale (posture-dock.js) */
+body.postureDocked #toolStrip, body.postureDocked #btnEditDone { display: none !important; }
+#viewport > #editSide { position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); z-index: 5; width: max-content; max-width: calc(100% - 32px);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 4px; margin: 0;
+  background: var(--ds-surface); border: 0; border-radius: var(--ds-radius-md); box-shadow: var(--ds-float); }
+#viewport > #editSide #postureControls, #viewport > #editSide #bodyTracking, #viewport > #editSide #bodyTracking .row { display: contents; }
+#viewport > #editSide #postureTitle, #viewport > #editSide .field > span { display: none; }
+#viewport > #editSide .field, #viewport > #editSide .postureValueRow { display: flex; margin: 0; width: auto; }
+#viewport > #editSide .postureActions { display: flex; gap: 4px; }
+#viewport > #editSide .postureActions .icon { width: 40px; height: 40px; border-radius: var(--ds-radius-sm); }
+#viewport > #editSide .postureApply { margin: 0; gap: 8px; }
+#viewport > #editSide .postureApply button, #viewport > #editSide #btnBodyTracking, #viewport > #editSide #btnSubmitPosture { width: auto; flex: none; margin: 0; padding: 0 16px; white-space: nowrap; }
+#viewport > #editSide #btnSubmitPosture { order: 1; }
+/* body tracking messages and the camera preview go on their own rows under the buttons */
+#viewport > #editSide #bodyTracking > p, #viewport > #editSide #bodyTrackingPreview { order: 2; flex-basis: 100%; margin: 0 8px 4px; text-align: center; }
+#viewport > #editSide #bodyTracking > p:empty { display: none; }
+#viewport > #editSide #bodyTrackingPreview { max-width: 360px; margin: 0 auto 4px; }
+
+/* posture bar in two rows: Mirror · Reset · Sit · Walk, then Start body tracking · Done */
+#viewport > #editSide { display: grid; grid-template-columns: 40px 40px 1fr 1fr; width: 340px; }
+#viewport > #editSide .field, #viewport > #editSide .postureValueRow, #viewport > #editSide .postureActions, #viewport > #editSide .postureApply { display: contents; }
+#viewport > #editSide .postureApply button, #viewport > #editSide #btnBodyTracking, #viewport > #editSide #btnSubmitPosture { width: 100%; padding: 0 12px; }
+#viewport > #editSide #btnBodyTracking { grid-column: 1 / 4; }
+#viewport > #editSide #btnSubmitPosture { grid-column: 4; }
+#viewport > #editSide #bodyTracking > p, #viewport > #editSide #bodyTrackingPreview { grid-column: 1 / -1; }
+
+/* posing: the side panel is hidden so the view gets the whole window */
+body.postureDocked #app { grid-template-columns: 1fr 0; }
+body.postureDocked #side { display: none; }
+
+/* posture panel: a narrow vertical card on the right of the view
+   (Mirror · Reset, then Sit · Walk, then Start body tracking, then Done) */
+#viewport > #editSide { left: auto; right: 16px; bottom: auto; top: 50%; transform: translateY(-50%);
+  grid-template-columns: 1fr 1fr; width: 232px; padding: 8px; }
+#viewport > #editSide .postureActions .icon { width: 100%; }
+#viewport > #editSide #btnBodyTracking, #viewport > #editSide #btnSubmitPosture, #viewport > #editSide #bodyTracking > p, #viewport > #editSide #bodyTrackingPreview { grid-column: 1 / -1; }
+
+/* posture panel: Reset shows its word next to the icon */
+#viewport > #editSide #btnResetPose { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 16px; line-height: 22px; font-weight: 500; }
+#viewport > #editSide #btnResetPose svg { width: 18px; height: 18px; flex: none; }
+
+/* posture panel sections: title, PRESETS (Sit, Walk as tinted cards), CONTROLS (Mirror, Reset, Body tracking as outline buttons), then Done.
+   The section labels are CSS text; `order` puts the presets above the controls without touching the markup. */
+#viewport > #editSide { gap: 8px; padding: 12px; width: 248px; }
+#viewport > #editSide #postureTitle { display: block; order: 0; grid-column: 1 / -1; margin: 0 2px 2px; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--ds-text); }
+#viewport > #editSide .postureApply::before, #viewport > #editSide .field::before { grid-column: 1 / -1; font-size: 12px; line-height: 16px; font-weight: 500; color: #8a9296; margin: 0 2px; }
+#viewport > #editSide .postureApply::before { content: 'Presets'; order: 1; }
+#viewport > #editSide .postureApply button { order: 2; height: 48px; border: 1px solid transparent; background: var(--ds-on-surface); font-size: 14px; line-height: 18px; font-weight: 700; }
+#viewport > #editSide .postureApply button:hover { background: var(--ds-highlight-low); }
+#viewport > #editSide .postureApply button:active { background: #fecceb; }
+#viewport > #editSide .field::before { content: 'Controls'; order: 3; padding-top: 12px; margin-top: 4px; border-top: 1px solid #e2e8eb; }
+#viewport > #editSide .postureActions .icon, #viewport > #editSide #btnBodyTracking { order: 4; display: flex; align-items: center; justify-content: center; gap: 6px;
+  height: 40px; padding: 0 12px; border: 1px solid #e2e8eb; background: #fff; font-size: 14px; line-height: 18px; font-weight: 500; }
+#viewport > #editSide .postureActions .icon svg { width: 16px; height: 16px; flex: none; }
+#viewport > #editSide #btnBodyTracking::before { width: 16px; height: 16px; }
+#viewport > #editSide #btnSubmitPosture { order: 5; margin-top: 4px; }
+#viewport > #editSide #bodyTracking > p, #viewport > #editSide #bodyTrackingPreview { order: 6; }
+
+/* posture panel: Reset sits small in the top right corner, next to the title; Mirror takes the full row in Controls */
+#viewport > #editSide #postureTitle { display: block; padding: 7px 84px 0 0; min-height: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#viewport > #editSide .postureActions #btnResetPose { position: absolute; top: 12px; right: 12px; width: auto; height: 32px; padding: 0 10px; gap: 4px; font-size: 14px; }
+#viewport > #editSide .postureActions #btnResetPose svg { width: 14px; height: 14px; }
+#viewport > #editSide .postureActions #btnMirror { grid-column: 1 / -1; }
+#viewport > #editSide #postureDollName { display: none; }   /* the floating panel's title is just "Changing posture" */
+
+/* own pose presets (pose-presets.js): same cards as Sit / Walk, with a × to remove; then a dashed "Save as preset" button */
+#viewport > #editSide .postureApply .ownPreset { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 0 22px; }
+#viewport > #editSide .ownPreset > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#viewport > #editSide .presetDel { position: absolute; top: 4px; right: 6px; width: 18px; height: 18px; border-radius: 999px; display: grid; place-items: center;
+  font-size: 14px; line-height: 1; font-weight: 500; color: #8a9296; opacity: 0; transition: opacity .12s; }
+#viewport > #editSide .ownPreset:hover .presetDel, #viewport > #editSide .ownPreset:focus-visible .presetDel { opacity: 1; }
+#viewport > #editSide .presetDel:hover { background: #fff; color: var(--ds-text); }
+#viewport > #editSide .postureApply .savePreset { grid-column: 1 / -1; height: 36px; border: 1px dashed #cbd1d3; background: none; font-size: 14px; font-weight: 500; color: var(--ds-text); }
+#viewport > #editSide .postureApply .savePreset:hover { border-color: #f83ca4; background: var(--ds-highlight-low); }
+#viewport > #editSide .presetName { order: 2; grid-column: 1 / -1; display: flex; gap: 6px; margin: 0; }
+#viewport > #editSide .presetName input { flex: 1; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid #e2e8eb; border-radius: var(--ds-radius-sm); font: inherit; font-size: 14px; }
+#viewport > #editSide .presetName input:focus { outline: none; border-color: #f83ca4; }
+#viewport > #editSide .presetName button { height: 36px; padding: 0 12px; font-size: 14px; }
+
+/* Save as preset (and its name field) sits just above Done, after the controls */
+#viewport > #editSide .postureApply .savePreset, #viewport > #editSide .presetName { order: 5; margin-top: 4px; }
+#viewport > #editSide #btnSubmitPosture { order: 6; }
+#viewport > #editSide #bodyTracking > p, #viewport > #editSide #bodyTrackingPreview { order: 7; }
+
+/* preset name field: the Save button is a small pink primary button, not a preset card; the text field takes the rest */
+#viewport > #editSide .postureApply .presetName input { flex: 1 1 auto; width: auto; min-width: 0; background: #fff; }
+#viewport > #editSide .postureApply .presetName button { order: 0; flex: none; width: auto; height: 36px; padding: 0 14px; margin: 0;
+  border: 0; background: #fe7fc9; color: #191919; font-size: 14px; line-height: 18px; font-weight: 500; }
+#viewport > #editSide .postureApply .presetName button:hover { background: #ffa2da; }
+#viewport > #editSide .postureApply .presetName button:active { background: #f83ca4; }
+
+/* posing: the camera preview is hidden too */
+body.postureDocked #inset { display: none !important; }
+
+/* posture panel: top right corner of the view (the camera preview is hidden while posing) */
+#viewport > #editSide { top: 16px; right: 16px; transform: none; max-height: calc(100% - 32px); overflow-y: auto; }
+
+/* details: no divider between the required and optional fields, just some space */
+#context .field:has([aria-required]) + .field:not(:has([aria-required])) { border-top: 0; padding-top: 0; margin-top: 24px; }

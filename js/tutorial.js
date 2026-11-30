@@ -1,6 +1,6 @@
 import { state } from './state.js';
 import { editCam, orbit } from './scene.js';
-import { keysHTML, navKeys, selObjs } from './selection.js';
+import { keysHTML, navKeys, selObjs, deselect } from './selection.js';
 import { viewCount, viewMoving } from './views.js';
 import { detailList } from './details.js';
 import { envComplete } from './env-check.js';
@@ -46,6 +46,15 @@ function viewCtx() {
   return { ...ctx, did: shownDid };
 }
 const selDolls = () => selObjs().filter(isDoll);
+// the Details part of the side panel (from its heading down, without Transform); the first time, the panel scrolls there smoothly
+function detailsArea() {
+  const head = $('#context > h2'), box = $('#context'), view = $('#sideBody');
+  if (!head) return box;
+  if (!ctx.toDetails) { ctx.toDetails = true; view.scrollTo({ top: view.scrollTop + head.getBoundingClientRect().top - view.getBoundingClientRect().top - 8, behavior: 'smooth' }); }
+  const h = head.getBoundingClientRect(), b = box.getBoundingClientRect(), v = view.getBoundingClientRect();
+  const top = Math.max(h.top - 8, v.top), bottom = Math.min(b.bottom, v.bottom);
+  return bottom - top > 2 ? new DOMRect(b.left, top, b.width, bottom - top) : null;
+}
 const ready = () => envComplete() && !unfinished().length;
 
 const ENTER = '<kbd class="tutEnter" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 5v7a3 3 0 0 1-3 3H5M9 10.5 4.5 15 9 19.5"/></svg></kbd>';
@@ -57,6 +66,7 @@ const missing = (s) => (s.needsDoll?.(ctx) && !state.objects.some((o) => isDoll(
 const STEPS = [
   {
     title: 'Viewport positions', use: { view: '#viewBar' },   // use: the buttons that work during a task (tutorial-lock.js); '*' = the whole step
+    noSelection: true,   // only looking around here: nothing selected, and the doll can't be hovered, clicked or dragged yet
     text: () => 'Look around the scene from every side.',
     target: (c) => (c.did.size === 3 && !c.did.has('view') ? $('#viewBar') : $('#viewport')), underPreview: true,   // the spotlight on the view buttons once the dragging is done
     gesture: (c) => { const k = ['orbit', 'zoom', 'pan'].find((t) => !c.did.has(t)); return k && navRow(k === 'orbit' ? /orbit|rotate/ : new RegExp(k))[0]; },   // where and how to drag (tutorial-gesture.js)
@@ -131,6 +141,7 @@ const STEPS = [
       if (c.moved > 0.05) c.did.add('move');
       if (changed(c, (o, was) => o.root.quaternion.angleTo(was.q) > 0.05)) c.did.add('turn');
       if (state.tool === 'scale') c.did.add('tool');
+      else if (!c.did.has('scale')) c.did.delete('tool');   // switched back to Move before scaling: press the scale button again
       if (state.tool === 'scale' && changed(c, (o, was) => ['x', 'y', 'z'].some((k) => Math.abs(Math.log(o.root.scale[k] / was.s[k])) > Math.log(1.05)))) c.did.add('scale');
     },
   },
@@ -139,7 +150,7 @@ const STEPS = [
     use: { '*': '#tabScene, #objectList', detail: '#context', open: '#tabEnv', label: '#tabEnv, #imageSection' },
     note: ['detail', 'The details show above the doll. All details go into the prompt.'],   // highlighted, below that task
     target: (c) => (c.did.has('detail') ? ($('#side').dataset.tab === 'env' ? $('#imageSection') : $('#tabEnv'))
-      : selDolls().length ? ($('#side').dataset.tab === 'scene' ? $('#context') : $('#tabScene')) : $('#viewport')),
+      : selDolls().length ? ($('#side').dataset.tab === 'scene' ? detailsArea() : $('#tabScene')) : $('#viewport')),
     needsDoll: (c) => !c.did.has('detail'),
     tasks: [
       ['select', () => `Select a doll ${keysHTML('Click')}`],
@@ -231,6 +242,7 @@ window.addEventListener('keydown', (e) => {
 function endTutorial() {
   if (!root) return;
   cancelAnimationFrame(raf);
+  state.noPicking = false;
   off?.(); off = null;
   unlock();
   hideGesture();
@@ -286,6 +298,7 @@ function targetFor(s) {
 }
 function rectOf(el) {
   if (!el) return null;
+  if (el instanceof DOMRect) return el;   // an area worked out by hand (detailsArea)
   const r = el.getBoundingClientRect();
   if (r.width < 2 || r.height < 2 || el.closest('[hidden]')) return null;
   const cs = getComputedStyle(el);
@@ -302,6 +315,8 @@ function usable() {
 function loop() {
   if (!root) return;
   const s = STEPS[idx];
+  state.noPicking = !!s.noSelection;   // selection.js pickCompose
+  if (s.noSelection && selObjs().length) deselect();
   s.update(ctx);
   refresh();
   layout(targetFor(s), s.besideMenu || missing(s) ? menuRect() : null);

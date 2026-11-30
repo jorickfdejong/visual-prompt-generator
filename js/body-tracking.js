@@ -37,7 +37,7 @@ function release(stream) {
 function updateButton() {
   const doll = state.selected?.obj;
   button.textContent = session ? 'Stop body tracking'
-    : capturedDolls.has(doll) ? 'Resume Tracking' : 'Start body tracking';
+    : capturedDolls.has(doll) ? 'Resume Tracking' : 'Body tracking';
 }
 
 export function recordDisplayedBodyPose() {
