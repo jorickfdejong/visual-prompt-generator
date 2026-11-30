@@ -64,6 +64,8 @@ const scaleAnchor = new THREE.Vector3();
 // centre of an object's body, measured in its own space so it does not shift when the object turns
 export function objCentre(o) {
   o.root.updateWorldMatrix(true, true);
+  // dolls: the stomach, halfway between the spine and chest joints, so the gizmo sits on the body whatever the pose
+  if (o.joints?.spine && o.joints?.chest) return o.joints.spine.getWorldPosition(new THREE.Vector3()).lerp(o.joints.chest.getWorldPosition(new THREE.Vector3()), 0.5);
   const inv = o.root.matrixWorld.clone().invert(), all = new THREE.Box3(), b = new THREE.Box3(), m = new THREE.Matrix4();
   for (const mesh of o.meshes) {
     if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
@@ -326,12 +328,29 @@ export function rayFrom(e) {
   raycaster.setFromCamera(ndc, editCam);
 }
 export function pickCompose(e) {
+  if (state.noPicking) return null;   // tutorial step 1: objects can't be hovered, clicked or dragged yet (tutorial.js)
   rayFrom(e);
   const targets = state.objects.filter((o) => !o.hidden).flatMap((o) => o.meshes).concat(camModel.children);
-  const hit = raycaster.intersectObjects(targets, false)[0];
+  const hit = raycaster.intersectObjects(targets, false)[0] || pickNear(e);
   if (!hit) return null;
   if (hit.object.userData.isCamera) return { camera: true, point: hit.point };
   return { point: hit.point, obj: state.objects.find((o) => o.id === hit.object.userData.objId) };
+}
+// a click just beside a doll (e.g. between arm and body) still grabs it: look 8px, then 16px around the pointer
+function pickNear(e) {
+  const meshes = state.objects.filter((o) => !o.hidden).flatMap((o) => o.meshes);
+  let best = null;
+  for (const r of [8, 16]) {
+    for (let i = 0; i < 8 && !best; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      rayFrom({ clientX: e.clientX + Math.cos(a) * r, clientY: e.clientY + Math.sin(a) * r });
+      const h = raycaster.intersectObjects(meshes, false)[0];
+      if (h && (!best || h.distance < best.distance)) best = h;
+    }
+    if (best) break;
+  }
+  rayFrom(e);
+  return best;
 }
 // the joint dot under the pointer (they are drawn on top of everything), and the joint it turns
 export function pickDot(e) {

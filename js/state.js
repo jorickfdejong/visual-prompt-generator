@@ -59,7 +59,6 @@ export const DETAIL_FIELDS = [
   { key: 'hair', label: 'Hair', type: 'text', placeholder: 'e.g. long curly red', suffix: 'hair' },
   { key: 'clothing', label: 'Clothing', type: 'text', placeholder: 'e.g. blue denim jacket' },
   { key: 'expression', label: 'Expression', type: 'text', required: true, placeholder: 'e.g. smiling' },
-  { key: 'pose', label: 'Posture', type: 'select', required: true },
   { key: 'action', label: 'Action', type: 'text', required: true, placeholder: 'e.g. holding a coffee cup' },
 ];
 
