@@ -20,7 +20,7 @@ import './arrow-keys.js'; import './views.js';
 import './tooltips.js'; import './enter-next.js';
 import { showTab } from './side-tabs.js';
 import { addCustomTuple, flushPendingSave, markDirty, refreshDerived, takeDirty } from './prompt-panel.js';
-import { download, downloadAll, toast } from './clipboard.js';
+import { KEEP_MS, download, downloadAll, toast } from './clipboard.js';
 import './navigation-hints.js';
 import './double-click-pose.js';
 import './pose-gizmo-size.js';
@@ -118,7 +118,7 @@ async function saveSceneFile() {
   setSceneName(name);
   const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
   download(name + '.json', url);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), KEEP_MS);
   toast(`Saved “${name}.json” to your downloads`);
 }
 async function openSceneFile(file) {

@@ -74,7 +74,7 @@ function buildGizmo() {
   const add = (group, name, geo, m) => { const h = new THREE.Mesh(geo, m); h.name = name; h.renderOrder = Infinity; group.add(h); };
   const move = tc._gizmo.gizmo.translate, movePick = tc._gizmo.picker.translate;
   const turn = rc._gizmo.gizmo.rotate, turnPick = rc._gizmo.picker.rotate;
-  for (const g of [move, movePick, turn, turnPick]) g.clear();
+  for (const g of [move, movePick, turn, turnPick, rc._gizmo.helper.rotate]) g.clear();   // no white axis line while rotating
   for (const a of ['X', 'Y', 'Z']) {
     const m = mat(AXIS_COLORS[a]);
     // the arrows start just outside the rings, so the two never cover each other
