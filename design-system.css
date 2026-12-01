@@ -1010,3 +1010,6 @@ select:hover:not(:disabled):not(:focus), #side .field select:hover:not(:disabled
 /* file name: a little more room on the right than the menu icon has on the left (16px vs 12px) */
 #fileMenu #btnFile { padding-right: 10px; }
 #fileMenu #nameInput { padding: 0 9px 0 3px; }   /* while renaming, the text and the right-hand space stay where they were */
+
+/* Firefox leaves the step lines out when sizing the step bar (it ignores flex-basis there), so the steps overlapped */
+.wizSteps li + li::before { width: 56px; }
