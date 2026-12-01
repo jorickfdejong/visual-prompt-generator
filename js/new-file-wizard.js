@@ -32,7 +32,7 @@ export function newFileWizard({ askName = true } = {}) {
           <div class="welcomeHead">
             ${BIRD}
             <h1 id="navAskTitle">Welcome to Dollhaus!</h1>
-            <p>Build the picture you have in mind,<br>then let your image generator paint it.</p>
+            <p>Build and refine your ideas before<br>bringing them to life with AI.</p>
           </div>
           <div class="welcomeFields">
             ${askName ? `<div class="welcomeField">

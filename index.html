@@ -126,7 +126,7 @@
 
 <div id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportTitle" hidden>
   <div class="modalBox">
-    <header><h1 id="exportTitle">Generate prompt</h1><button id="btnCloseExport" class="icon" aria-label="Close">✕</button></header>
+    <header><h1 id="exportTitle">Generate prompt</h1><button id="btnCloseExport" class="icon" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <ol class="wizSteps" aria-label="Steps">
       <li><button type="button" data-step="1"><span class="stepNum">1</span>Check</button></li>
       <li><button type="button" data-step="2"><span class="stepNum">2</span>Download</button></li>
@@ -134,12 +134,16 @@
     </ol>
     <div class="modalBody">
     <div class="wizPage" data-step="1">
-    <p class="wizIntro">Check that everything the image needs is named and described. Open the sections below to see or tweak the prompt.</p>
-    <section aria-labelledby="promptCardsTitle">
-      <h2 id="promptCardsTitle">Objects and details</h2>
-      <div id="promptCards" class="promptCards"></div>
+    <div class="checkMain">
+      <div class="checkHead">
+        <h2 class="wizTitle">Check if all objects have the correct details</h2>
+        <p class="wizIntro">Each card shows what the prompt will say about an object. Use Edit to add or fix details.</p>
+      </div>
+      <section aria-label="Objects and details">
+        <div id="promptCards" class="promptCards"></div>
+      </section>
       <p id="sparseWarning" role="status" hidden>Better names and details, better prompts</p>
-    </section>
+    </div>
     <details class="sec" id="exportShot">
     <summary><h2><span><span class="chev">▸</span> Prompt text and reference images</span></h2></summary>
     <div class="exportTop">
@@ -236,7 +240,10 @@
     </div>
     </div>
     <footer class="wizNav">
-      <button type="button" id="wizPrev">Back</button>
+      <div class="wizLeft">
+        <button type="button" id="wizPrev">Back</button>
+        <button type="button" id="btnExpert" class="expertToggle" aria-expanded="false">Expert mode</button>
+      </div>
       <span id="wizCount" class="hint">Step 1 of 5</span>
       <button type="button" id="wizNext" class="primary">Next</button>
     </footer>

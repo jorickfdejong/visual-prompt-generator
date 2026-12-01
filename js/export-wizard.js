@@ -5,7 +5,7 @@ import { $ } from './state.js';
    1. check details  2. download  3. generate in your image generator
    ===================================================================== */
 const LAST = 3;
-let step = 1, downloaded = false, onDone = () => {};
+let step = 1, onDone = () => {};
 
 const pageOf = (n) => document.querySelector(`#exportModal .wizPage[data-step="${n}"]`);
 let sliding = null;
@@ -40,9 +40,10 @@ export function setWizardStep(n, { animate = true } = {}) {
     li.classList.toggle('current', i + 1 === step);
     li.classList.toggle('done', i + 1 < step);
     li.querySelector('button').setAttribute('aria-current', i + 1 === step ? 'step' : 'false');
-    li.querySelector('button').disabled = i + 1 > 2 && !downloaded;   // the last step only after the download
+    li.querySelector('button').disabled = i + 1 > step;   // the step bar only goes back; forward is Looks good / downloading
   });
-  $('#wizPrev').style.visibility = step === 1 ? 'hidden' : '';
+  $('#wizPrev').hidden = step === 1;
+  $('#btnExpert').hidden = step !== 1;   // Expert mode only belongs to the check page
   $('#wizNext').textContent = step === 1 ? 'Looks good' : step === LAST ? 'Done' : 'Next';
   $('#wizNext').style.visibility = step === 2 ? 'hidden' : '';   // on the download page, downloading is the way on
   $('#wizCount').textContent = `Step ${step} of ${LAST}`;
@@ -51,7 +52,6 @@ export function setWizardStep(n, { animate = true } = {}) {
 // called each time the modal opens; done() closes it from the last page
 export function startWizard(done) {
   onDone = done;
-  downloaded = false;
   step = 1;
   setWizardStep(1, { animate: false });
 }
@@ -80,7 +80,6 @@ function flyFiles() {
 }
 // downloading is all page 2 asks for, so it moves on to the next page once the files are on their way
 $('#btnAll').addEventListener('click', () => {
-  downloaded = true;
   if (step !== 2) return;
   flyFiles();
   setTimeout(() => { if (step === 2) setWizardStep(3); }, 500);

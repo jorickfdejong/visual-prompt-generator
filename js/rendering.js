@@ -8,6 +8,7 @@ import { applyDim, dimmed } from './selection.js';
 import { renderOutline } from './outline.js';
 import { updateLabels } from './labels.js';
 import { updatePoseButton } from './pose-button.js';
+import { clearGizmo, drawGizmo, withoutGizmo } from './gizmo-overlay.js';
 
 /* =====================================================================
    RENDERING
@@ -44,6 +45,7 @@ export function render() {
   updatePoseButton();
   renderer.setScissorTest(false);
   if (state.cameraView) {
+    clearGizmo();
     renderer.setViewport(0, 0, w, h);
     renderer.setClearColor(camViewLook.background);
     renderer.clear();
@@ -58,8 +60,9 @@ export function render() {
     return;
   }
   renderer.setViewport(0, 0, w, h);
-  renderer.render(scene, editCam);
+  withoutGizmo(() => renderer.render(scene, editCam));
   renderOutline(w, h);
+  drawGizmo(w, h);
   // camera inset (top right)
   const cr = renderer.domElement.getBoundingClientRect(), ir = inset.getBoundingClientRect();
   const x = ir.left - cr.left + 2, yb = cr.bottom - ir.bottom + 2, iw = ir.width - 4, ih = ir.height - 4;

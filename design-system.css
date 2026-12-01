@@ -410,7 +410,7 @@ details.sec.transform[open] > summary .chev { transform: rotate(180deg); }
 #fileMenu #btnFile { min-width: 0; max-width: 380px; }
 #fileMenu #sceneName { max-width: 372px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #fileMenu #nameInput { min-width: 60px; max-width: 380px; padding: 0 6px; font-size: 16px; font-weight: 400; background: var(--ds-field); }
-.dhMeasure { position: absolute; visibility: hidden; white-space: pre; font-size: 20px; font-weight: 400; pointer-events: none; }
+.dhMeasure { position: absolute; visibility: hidden; white-space: pre; font-size: 16px; font-weight: 400; pointer-events: none; }
 
 /* skin: dots only (no text field), the last dot opens the colour picker */
 #side .field.dhSkin { align-items: center; }
@@ -912,7 +912,7 @@ html[data-theme=dark] :hover::-webkit-scrollbar-thumb:hover { background-color: 
 .wizSteps li.done .stepNum::before { content: '✓'; font-size: 13px; }
 .wizSteps li.done button { color: var(--ds-text); }
 #exportModal .wizPage[data-step="1"] > .wizIntro { padding: 14px 20px 0; }
-#exportModal .wizPage[data-step="1"] > section, #exportModal .wizPage[data-step="1"] > details { border-bottom-color: var(--ds-line); padding-left: 20px; padding-right: 20px; }
+#exportModal .wizPage[data-step="1"] > section, #exportModal .wizPage[data-step="1"] > details { border-bottom: none; padding-left: 20px; padding-right: 20px; }
 #exportModal #exportShot { padding-left: 6px; padding-right: 6px; }   /* its heading has its own 14px padding */
 /* wizard Back / Next: primary small from the Figma button component (40px, Body5 medium 16/22) */
 #exportModal .wizNav #wizNext, #exportModal .wizNav #wizPrev { height: 40px; min-width: 128px; padding: 0 20px; border-radius: var(--ds-radius-sm); font-size: 16px; line-height: 22px; font-weight: 500; }
@@ -935,4 +935,78 @@ html[data-theme=dark] :hover::-webkit-scrollbar-thumb:hover { background-color: 
 /* the wizard title as a stylebook heading (20/24 bold) */
 #exportModal #exportTitle { font-size: 20px; line-height: 24px; font-weight: 700; }
 /* the object count next to the Objects tab: small and quiet */
-#tabs .tabCount { font-size: 13px; font-weight: 500; }
+#tabs .tabCount, html[data-theme=dark] #tabs .tabCount { font-size: 13px; font-weight: 500; }
+
+/* Generate prompt, step 1: intro and cards centred in the free space, Expert mode and the tip pinned to the bottom */
+#exportModal .modalBody { container-type: size; }   /* so the top part can be exactly as tall as the visible window (cqh) */
+#exportModal .wizPage[data-step="1"] { flex: 1 0 auto; display: flex; flex-direction: column; gap: 12px; padding: 0; }
+#exportModal .wizPage[data-step="1"].expert { padding-bottom: 24px; }
+#exportModal .wizPage[data-step="1"][hidden] { display: none; }   /* the display: flex above would otherwise keep step 1 on screen on the other steps */
+/* the top part always fills the window, so opening the expert sections underneath does not squeeze it */
+#exportModal .checkMain { flex: none; min-height: 100cqh; display: flex; flex-direction: column; gap: 28px; padding: 32px 0 24px; }
+#exportModal .checkMain > .checkHead { margin-top: auto; padding: 0 20px; display: flex; flex-direction: column; gap: 14px; text-align: center; }   /* same title + subtext as the Download step */
+#exportModal .checkMain > section { padding: 0 20px; border: 0; margin-bottom: auto; }   /* centres intro + cards, and pins the tip (if shown) to the bottom */
+#exportModal .promptCards { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+#exportModal .promptCards > .promptCard { flex: 0 1 calc(25% - 12px); min-width: 140px; }
+#exportModal .wizPage[data-step="1"] > details.sec { padding-top: 0; padding-bottom: 0; }
+
+/* Expert mode: the fold-out sections only show after the grey link is clicked */
+#exportModal .wizPage[data-step="1"]:not(.expert) > details.sec { display: none; }
+#exportModal .expertToggle { margin: 0; padding: 4px 0; background: none; border: 0; box-shadow: none;
+  color: var(--ds-text-low); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+#exportModal .expertToggle:hover { color: var(--ds-text); background: none; }
+#exportModal #sparseWarning { margin: 0 20px; text-align: center; }
+
+/* Expert mode sections: soft cards with a clear header row and a chevron on the right */
+#exportModal .wizPage[data-step="1"] > details.sec,
+#exportModal .wizPage[data-step="1"] > details#exportShot { margin: 0 20px; padding: 0 16px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-sm); background: var(--ds-surface); }
+#exportModal .wizPage[data-step="1"] > details.sec[open] { padding-bottom: 16px; }
+#exportModal .wizPage[data-step="1"] > details.sec > summary { margin: 0 -16px; padding: 14px 16px; border-radius: var(--ds-radius-sm); }
+#exportModal .wizPage[data-step="1"] > details.sec > summary:hover { background: var(--ds-highlight-low); }
+#exportModal .wizPage[data-step="1"] > details.sec[open] > summary { margin-bottom: 4px; }
+#exportModal .wizPage[data-step="1"] > details.sec > summary h2 { margin: 0; justify-content: flex-start; font-size: 15px; font-weight: 500; color: var(--ds-text); }
+#exportModal .wizPage[data-step="1"] > details.sec > summary h2 > span:first-child { display: contents; }
+#exportModal .wizPage[data-step="1"] > details.sec > summary h2 .hint { order: 2; margin-left: auto; font-size: 13px; font-weight: 400; color: var(--ds-text-low); }
+#exportModal .wizPage[data-step="1"] > details.sec .chev { order: 3; margin-left: auto; font-size: 0; width: 20px; height: 20px; flex: none; background: var(--ds-text-low);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 12.83L5 7.83L6.17 6.67L10 10.5L13.83 6.67L15 7.83Z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 12.83L5 7.83L6.17 6.67L10 10.5L13.83 6.67L15 7.83Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(-90deg); transition: transform .15s; }
+#exportModal .wizPage[data-step="1"] > details.sec > summary h2:has(.hint) .chev { margin-left: 12px; }
+#exportModal .wizPage[data-step="1"] > details.sec[open] > summary .chev { display: block; transform: none; }
+/* wizard footer: Back, or Expert mode on the check page, on the left; the tip sits at the bottom of the page */
+#exportModal .wizNav .wizLeft { min-width: 128px; display: flex; align-items: center; }
+#exportModal .wizNav .wizLeft > [hidden] { display: none; }
+#exportModal .modalBody { scrollbar-gutter: stable both-edges; }   /* room for the scrollbar is always kept (on both sides, so the content stays centred): opening expert mode does not squeeze the content */
+/* done steps: a drawn checkmark instead of the ✓ character, which sat off-centre depending on the font */
+.wizSteps li.done .stepNum { padding: 0; position: relative; }
+.wizSteps li.done .stepNum::before { content: ''; position: absolute; inset: 0; margin: auto; width: 14px; height: 14px; background: currentColor;   /* absolute: the hidden step number would otherwise push it up */
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+.visNum { line-height: 1; padding-top: 2px; box-sizing: border-box; }   /* Figtree digits sit slightly high in a centred box; this puts the digit exactly in the middle */
+/* close button of the Generate prompt window: a plain drawn X, no circle; it shows a soft round hover */
+#exportModal #btnCloseExport { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 0; background: none; box-shadow: none; border-radius: 50%; color: var(--ds-text); }
+#exportModal #btnCloseExport:hover { background: var(--ds-on-surface); }
+#exportModal #btnCloseExport svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* hover states for controls that had none (or one that matched their resting look) */
+#fileMenu #btnFileIcon:hover { background: var(--ds-highlight-low); }
+#btnHelp:hover, #toolStrip #btnAdd:not(.open):hover { background: var(--ds-highlight-low); }
+#editSide #btnEditPosture.postureStart:hover { background: color-mix(in srgb, var(--ds-highlight) 30%, var(--ds-surface)); border-color: #f83ca4; }
+#objectList button.icon.eye:hover { background: var(--ds-on-surface); border-color: transparent; }
+html[data-theme=dark] #objectList button.icon.eye:hover { background: rgba(255, 255, 255, .12); }
+details.sec.transform > summary:hover .chev { background: var(--ds-highlight); }
+select:hover:not(:disabled):not(:focus), #side .field select:hover:not(:disabled):not(:focus) { border-color: var(--ds-text-low); }
+#includeList .checkRow:hover { background: var(--ds-highlight-low); box-shadow: 0 0 0 4px var(--ds-highlight-low); border-radius: 4px; }   /* the shadow widens the highlight without moving anything */
+
+/* tool toggle: inner corners follow the outer ones (12px outer - 4px padding) */
+#toolStrip #toolToggle > button { border-radius: 8px; }
+
+/* small rows (menu items, object list): smaller corners to suit their height */
+#fileDrop button, #toolStrip #addDrop button, #objectList li, #side .camRow { border-radius: 8px; }
+
+/* step bar: lines exactly level with the middle of the number circles */
+.wizSteps li + li::before { margin-top: -21px; }
+
+/* file name: a little more room on the right than the menu icon has on the left (16px vs 12px) */
+#fileMenu #btnFile { padding-right: 10px; }
+#fileMenu #nameInput { padding: 0 9px 0 3px; }   /* while renaming, the text and the right-hand space stay where they were */
