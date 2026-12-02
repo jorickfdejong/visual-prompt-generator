@@ -246,7 +246,7 @@ export function renderHelp() {
   const html = state.mode === 'edit'
     ? `<h3>Edit mode — ${esc(state.editing.details.name)}</h3>
        <p>Drag a body part or pink dot to pose the doll. Click a joint or body part to show its three rotation rings. Drag empty space or use the middle mouse button to orbit.</p>
-       <h4>Keys</h4>${rows([['Click', 'Select a joint or click elsewhere to stop editing'], ['Ctrl + Z', 'Undo'], ['Ctrl + Y', 'Redo'], ['Esc', 'Deselect the joint, press again to finish']])}
+       <h4>Keys</h4>${rows([['Click', 'Select a joint, click empty space to deselect it'], ['Ctrl + Z', 'Undo'], ['Ctrl + Y', 'Redo'], ['Esc', 'Deselect the joint, press again to finish']])}
        <h4>View</h4>${nav}`
     : `<h3>Controls</h3>
        <div class="helpPresets" role="radiogroup" aria-label="Keyboard shortcuts">
