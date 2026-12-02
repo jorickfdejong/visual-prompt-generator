@@ -19,15 +19,16 @@ export const dollsComplete = () => !unfinished().length;
 let markedIds = new Set();
 export const marked = () => (markedIds.size ? unfinished().filter((o) => markedIds.has(o.id)) : []);
 export function markUnfinished() {
-  markedIds = new Set(unfinished().map((o) => o.id));
+  markedIds = new Set(state.objects.filter((o) => missing(o).length).map((o) => o.id));   // hidden ones too, for the list
   markList();
 }
 const list = $('#objectList');
 function markList() {
-  const ids = new Set(marked().map((o) => o.id));
+  // the list keeps the mark while an object is hidden; it goes once the details are filled in
+  const ids = new Set(state.objects.filter((o) => markedIds.has(o.id) && missing(o).length).map((o) => o.id));
   for (const li of list.children) {
     const on = ids.has(li.dataset.obj), badge = li.querySelector('.todoMark');
-    if (on && !badge) li.querySelector('.eye')?.insertAdjacentHTML('beforebegin', '<span class="todoMark" role="img" aria-label="Mandatory details missing" title="Mandatory details missing">!</span>');
+    if (on && !badge) li.querySelector('.lock, .eye')?.insertAdjacentHTML('beforebegin', '<span class="todoMark" role="img" aria-label="Mandatory details missing" title="Mandatory details missing">!</span>');
     else if (!on) badge?.remove();
   }
 }
