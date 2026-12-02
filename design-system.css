@@ -4,11 +4,13 @@
    Remove the <link> to this file in index.html to get the old look back.
    ===================================================================== */
 @import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Young+Serif&display=swap");
 
 :root {
   /* ---- Figma variables ---- */
   --ds-font: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --ds-text: #191919;              /* color/text/base/default */
+  --ds-font-accent: "Young Serif", Georgia, serif;   /* global/typo/accent (secondary font) */
+  --ds-text: #191919;             /* color/text/base/default */
   --ds-text-low: #989c9f;          /* color/text/base/low */
   --ds-text-disabled: #cbd1d3;     /* color/text/base/disabled */
   --ds-text-on-dark: #ffffff;      /* color/text/base/onDark/default */
@@ -509,7 +511,7 @@ body.camview #camHint kbd svg { width: 16px; height: 16px; color: currentColor; 
 .welcomeBody { display: flex; flex-direction: column; justify-content: center; gap: 32px; min-width: 0; }
 .welcomeHead { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .welcomeBird { width: 77px; height: 56px; margin-bottom: 24px; }
-#navAsk .welcomeHead h1 { margin: 0 0 8px; font-size: 28px; line-height: 36px; font-weight: 500; color: var(--ds-text); }
+#navAsk .welcomeHead h1 { margin: 0 0 8px; font-family: var(--ds-font-accent); font-size: 28px; line-height: 36px; font-weight: 400; color: var(--ds-text); }
 #navAsk .welcomeHead p { margin: 0; font-size: 14px; line-height: 18px; color: var(--ds-text); }
 .welcomeFields { display: flex; flex-direction: column; gap: 20px; }
 .welcomeField { display: flex; flex-direction: column; gap: 8px; }
