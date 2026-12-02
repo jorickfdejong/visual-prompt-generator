@@ -518,9 +518,23 @@ body.camview #camHint kbd svg { width: 16px; height: 16px; color: currentColor; 
 .welcomeArt { position: relative; background: #fecceb; border-radius: 8px; min-height: 535px; overflow: hidden; }
 .welcomeSlide { position: absolute; inset: 0; opacity: 0; transition: opacity .4s; background: center / cover no-repeat; }
 .welcomeSlide.on { opacity: 1; }
-.welcomeDots { position: absolute; left: 0; right: 0; bottom: 20px; display: flex; justify-content: center; gap: 12px; }
-#navAsk .welcomeDots button { width: 8px; height: 8px; min-width: 0; padding: 0; border: 0; border-radius: 999px; background: #48494a; transition: width .2s; }
-#navAsk .welcomeDots button.on { width: 24px; background: #ffffff; }
+/* first slide: drag left/right to compare the doll scene with the AI result (js/welcome-compare.js) */
+.welcomeCompare { cursor: ew-resize; touch-action: none; user-select: none; }
+.wcLayer { position: absolute; inset: 0; overflow: hidden; }
+.wcSceneLayer { clip-path: inset(0 calc(100% - var(--cut, 50%)) 0 0); }
+.wcResult, .wcScene { position: absolute; left: 50%; top: 0; width: 950px; height: 535px; transform: translateX(-50%); }
+.wcResult { object-fit: cover; }
+.wcScene { background: #d4dbdd; overflow: hidden; }
+.wcScene img { position: absolute; left: -7.6px; top: -51.8px; width: 975.5px; height: 552.3px; max-width: none; }
+.wcScene::after { content: ""; position: absolute; left: 0; right: 0; top: 487px; bottom: 0; background: #d4dbdd; }
+.wcHandle { position: absolute; top: 0; bottom: 0; left: var(--cut, 50%); width: 3px; margin-left: -1.5px; background: #fe7fc9;   /* the logo pink (light --ds-highlight) */ pointer-events: none; }
+.wcHandle span { position: absolute; top: 50%; left: 50%; width: 32px; height: 32px; transform: translate(-50%, -50%); border-radius: 999px; background: #fe7fc9; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); transition: transform .15s; }
+.wcHandle span::before { content: ""; position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; background: #ffffff; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; }
+.welcomeCompare.dragging .wcHandle span { transform: translate(-50%, -50%) scale(1.1); }
+/* a soft pink ring pulses around the handle until the first drag */
+.welcomeCompare:not(.used) .wcHandle span::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid #fe7fc9; animation: wcPulse 1.6s ease-out infinite; }
+@keyframes wcPulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wcHandle span::after { animation: none !important; display: none; } }
 .welcomeBody { display: flex; flex-direction: column; justify-content: center; gap: 32px; min-width: 0; }
 .welcomeHead { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .welcomeBird { width: 77px; height: 56px; margin-bottom: 24px; }
