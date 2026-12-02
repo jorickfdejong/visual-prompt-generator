@@ -15,6 +15,7 @@ import { markDirty } from './prompt-panel.js';
 import { detailCount, incompleteDetail, panelFields, typeWord } from './details.js';
 import { objectIcon } from './object-icons.js';
 import { bindGrouping, groupHTML, ungroupHTML } from './grouping.js';
+import { syncCameraLock } from './camera-lock.js';
 
 /* =====================================================================
    UI — LEFT PANEL
@@ -28,15 +29,20 @@ export function renderObjectList() {
   $('#emptyHint').style.display = state.objects.length ? 'none' : 'block';
   $('#objCount').textContent = state.objects.length ? state.objects.length : '';
   $('#camRow').classList.toggle('selected', state.selected?.kind === 'camera');
+  syncCameraLock();
   for (const o of state.objects) {
     const li = document.createElement('li');
     if (selObjs().includes(o)) li.classList.add('selected');
     if (o.hidden) li.classList.add('hidden-obj');
+    if (o.locked) li.classList.add('locked-obj');
     li.dataset.obj = o.id;
     li.innerHTML = `${objectIcon(o)}<span class="nameCol"><span class="name" title="Double-click to rename">${esc(o.details.name)}</span><span class="detailCount" title="${detailCountTitle(o)}">${detailCount(o)}</span></span>
-      <button class="icon eye" data-act="eye" title="${o.hidden ? 'Show' : 'Hide'}">${o.hidden ? '◌' : '👁'}</button>`;
+      <button class="icon eye" data-act="eye" title="${o.hidden ? 'Show' : 'Hide'}">${o.hidden ? '◌' : '👁'}</button>
+      <button class="icon lock" data-act="lock" title="${o.locked ? 'Unlock' : 'Lock'}" aria-pressed="${!!o.locked}"></button>`;
     li.addEventListener('click', (e) => {
       const act = e.target.closest('button')?.dataset.act;
+      // locked: stays visible but can't be clicked, moved or deleted in the scene; the list still selects it for its details
+      if (act === 'lock') { o.locked = !o.locked; if (state.selected?.kind === 'multi') selectMany(state.selected.objs); else if (state.selected?.obj === o) selectObject(o); renderObjectList(); markDirty(); return; }
       if (act === 'eye') { o.hidden = !o.hidden; o.root.visible = !o.hidden; if (o.hidden && state.editing === o) exitEdit(); if (state.selected?.obj === o) selectObject(o); else if (state.selected?.kind === 'multi') selectMany(state.selected.objs); renderObjectList(); markDirty(); return; }
       // the first click redraws the list, so a double-click is seen here as a second click on the new row
       if (e.detail === 2 && e.target.closest('.name') && !e.shiftKey && !e.ctrlKey && !e.metaKey) { startRename(li, o); return; }
@@ -166,7 +172,7 @@ export function transformHTML(sel) {
   if ('rx' in v) html += group('Rotation', '°', trio('r', 5));
   if ('sx' in v) html += group('Stretch', '× per side', trio('s', 0.05));
   if ('s' in v) html += group('Scale', '×', `<div class="tfRow">${field('s', '↔', 0.05)}</div>`);
-  return `<details class="sec transform" ${transformOpen ? 'open' : ''}><summary><h2><span><span class="chev">▸</span> Transform</span></h2></summary>${html}</details>`;
+  return `<details class="sec transform" ${transformOpen ? 'open' : ''}><summary><h2><span><span class="chev">▸</span> Transform</span></h2></summary>${(sel.kind === 'obj' && sel.obj.locked) || (sel.kind === 'camera' && state.cameraLocked) ? `<div class="tfLocked" inert title="Locked">${html}</div>` : html}</details>`;
 }
 export function fmtNum(n) { return n == null ? '' : String(+(+n).toFixed(3)); }
 export function bindTransformInputs(el) {

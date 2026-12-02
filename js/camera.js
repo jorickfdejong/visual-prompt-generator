@@ -78,6 +78,7 @@ export function enterCameraView() {
   blenderControls(pilot);
   pilot.target.copy(shotCam.position).addScaledVector(dir, d);
   pilot.enableDamping = true;
+  pilot.enabled = !state.cameraLocked;   // a locked camera keeps its framing (camera-lock.js)
   pilot.update();
   pilot.addEventListener('change', () => markDirty());
   updateModeBadge();

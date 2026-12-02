@@ -21,8 +21,8 @@ window.addEventListener('keydown', (e) => {
   if (!k || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
   if (state.cameraView || gizmoDragging() || exportOpen() || document.querySelector('#navAsk')) return;
   if (e.target.isContentEditable || e.target.closest?.('input, textarea, select, #addDrop, #fileDrop, #helpPanel')) return;
-  const camera = state.selected?.kind === 'camera', objs = selObjs();
-  if (!camera && !objs.length) return;
+  const camera = state.selected?.kind === 'camera', objs = selObjs().filter((o) => !o.locked);   // locked objects don't move
+  if (camera ? state.cameraLocked : !objs.length) return;
   e.preventDefault();
   // the floor axis that points most to the right of the screen (also right when looking straight down)
   v.setFromMatrixColumn(editCam.matrixWorld, 0);

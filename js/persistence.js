@@ -27,7 +27,7 @@ export function serializeScene({ images = true } = {}) {
     ...(images ? { images: usedImages() } : {}),
     name: state.fileName || '',
     objects: state.objects.map(serializeObject),
-    camera: { pos: shotCam.position.toArray(), quat: shotCam.quaternion.toArray(), focal: state.camera.focal, aspect: state.camera.aspect },
+    camera: { pos: shotCam.position.toArray(), quat: shotCam.quaternion.toArray(), focal: state.camera.focal, aspect: state.camera.aspect, locked: !!state.cameraLocked },
     notes: state.notes,
     promptCardEdits: { ...state.promptCardEdits },
     environment: { ...state.environment },
@@ -46,6 +46,7 @@ export function clearScene() {
 export function deserializeScene(s) {
   clearScene();
   state.camera = { focal: s.camera?.focal ?? 35, aspect: s.camera?.aspect ?? '16:9' };
+  state.cameraLocked = !!s.camera?.locked;
   if (s.camera?.pos) { shotCam.position.fromArray(s.camera.pos); shotCam.quaternion.fromArray(s.camera.quat); } else resetCamera();
   state.fileName = s.name || ''; renderSceneName();
   state.notes = s.notes || '';
