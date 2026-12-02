@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 
+// Each doll side uses the opposite side of the person in the camera.
 const SIDE = [
-  ['L', 11, 13, 15, 19, 17, 23, 25, 27, 29, 31],
-  ['R', 12, 14, 16, 20, 18, 24, 26, 28, 30, 32],
+  ['L', 12, 14, 16, 20, 18, 24, 26, 28, 30, 32],
+  ['R', 11, 13, 15, 19, 17, 23, 25, 27, 29, 31],
 ];
 export const BODY_LANDMARKS = new Set([0, 7, 8, 21, 22, ...SIDE.flatMap(([, ...ids]) => ids)]);
 const DOWN = new THREE.Vector3(0, -1, 0);
@@ -70,10 +71,10 @@ export function createBodyPose(doll) {
   const aim = (name, from, to, axis) => aimDirection(name, direction(from, to), axis);
 
   return (landmarks, time) => {
-    // MediaPipe image axes point down and away. The doll stands along +Y and faces +Z.
+    // Flip X for the mirror. Convert camera down and away to doll down and back.
     const points = landmarks?.map((p, index) =>
       BODY_LANDMARKS.has(index) && visibleLandmark(p) && [p.x, p.y, p.z].every(Number.isFinite)
-        ? new THREE.Vector3(p.x, -p.y, -p.z) : null);
+        ? new THREE.Vector3(-p.x, -p.y, -p.z) : null);
     const shoulders = midpoint(points?.[11], points?.[12]);
     if (!shoulders) return false;
     const hips = midpoint(points?.[23], points?.[24]);
@@ -82,13 +83,13 @@ export function createBodyPose(doll) {
     elapsed = previousTime === null ? 40 : THREE.MathUtils.clamp(time - previousTime, 0, 80);
     previousTime = time;
     root.getWorldQuaternion(rootRotation);
-    if (usable(up)) orient('pelvis', direction(points[24], points[23]), up);
+    if (usable(up)) orient('pelvis', direction(points[23], points[24]), up);
     smooth(joints.spine, NEUTRAL);
-    orient('chest', direction(points[12], points[11]), usable(up) ? up : UP.clone());
+    orient('chest', direction(points[11], points[12]), usable(up) ? up : UP.clone());
 
     const ears = midpoint(points[7], points[8]);
     aim('neck', shoulders, ears, UP);
-    const headRight = direction(points[8], points[7]);
+    const headRight = direction(points[7], points[8]);
     const headForward = direction(ears, points[0]);
     if (usable(headRight) && usable(headForward)) {
       orient('head', headRight, headForward.cross(headRight));
