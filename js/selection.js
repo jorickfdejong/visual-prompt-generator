@@ -246,7 +246,7 @@ export function renderHelp() {
   const html = state.mode === 'edit'
     ? `<h3>Edit mode — ${esc(state.editing.details.name)}</h3>
        <p>Drag a body part or pink dot to pose the doll. Click a joint or body part to show its three rotation rings. Drag empty space or use the middle mouse button to orbit.</p>
-       <h4>Keys</h4>${rows([['Click', 'Select a joint or click elsewhere to stop editing'], ['Ctrl + Z', 'Undo'], ['Ctrl + Y', 'Redo'], ['Esc', 'Deselect the joint, press again to finish']])}
+       <h4>Keys</h4>${rows([['Click', 'Select a joint, click empty space to deselect it'], ['Ctrl + Z', 'Undo'], ['Ctrl + Y', 'Redo'], ['Esc', 'Deselect the joint, press again to finish']])}
        <h4>View</h4>${nav}`
     : `<h3>Controls</h3>
        <div class="helpPresets" role="radiogroup" aria-label="Keyboard shortcuts">
@@ -329,6 +329,7 @@ export function rayFrom(e) {
 }
 export function pickCompose(e) {
   if (state.noPicking) return null;   // tutorial step 1: objects can't be hovered, clicked or dragged yet (tutorial.js)
+  if (state.mode === 'edit') return null;   // posing: other objects and the camera can't be hovered, clicked or dragged
   rayFrom(e);
   const targets = state.objects.filter((o) => !o.hidden).flatMap((o) => o.meshes).concat(camModel.children);
   const hit = raycaster.intersectObjects(targets, false)[0] || pickNear(e);
@@ -427,7 +428,8 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   downPos = null;
   if (moved || e.onName || state.cameraView || gizmoDragging() || gizmoHot()) return;
   const joint = state.mode === 'edit' && pickJoint(e);
-  if (joint) { selectJoint(joint); return; }   // anything else leaves edit mode
+  if (joint) { selectJoint(joint); return; }
+  if (state.mode === 'edit') { if (state.joint) selectJoint(null); return; }   // posing ends only with Done or Esc
   const hit = pickCompose(e);
   const add = e.shiftKey || e.ctrlKey || e.metaKey;
   if (!hit) { if (!add) deselect(); }
