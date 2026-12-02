@@ -327,10 +327,14 @@ export function rayFrom(e) {
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   raycaster.setFromCamera(ndc, editCam);
 }
+// while changing a posture only that doll can be picked: other objects and the camera are ignored
+const posingOnly = () => (state.mode === 'edit' && state.editing ? state.editing : null);
+const pickable = () => (posingOnly() ? [posingOnly()] : state.objects.filter((o) => !o.hidden && !o.locked));
 export function pickCompose(e) {
   if (state.noPicking) return null;   // tutorial step 1: objects can't be hovered, clicked or dragged yet (tutorial.js)
   rayFrom(e);
-  const targets = state.objects.filter((o) => !o.hidden && !o.locked).flatMap((o) => o.meshes).concat(state.cameraLocked ? [] : camModel.children);
+  const posing = posingOnly();
+  const targets = pickable().flatMap((o) => o.meshes).concat(posing || state.cameraLocked ? [] : camModel.children);
   const hit = raycaster.intersectObjects(targets, false)[0] || pickNear(e);
   if (!hit) return null;
   if (hit.object.userData.isCamera) return { camera: true, point: hit.point };
@@ -338,7 +342,7 @@ export function pickCompose(e) {
 }
 // a click just beside a doll (e.g. between arm and body) still grabs it: look 8px, then 16px around the pointer
 function pickNear(e) {
-  const meshes = state.objects.filter((o) => !o.hidden && !o.locked).flatMap((o) => o.meshes);
+  const meshes = pickable().flatMap((o) => o.meshes);
   let best = null;
   for (const r of [8, 16]) {
     for (let i = 0; i < 8 && !best; i++) {
@@ -383,7 +387,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   downPos = [e.clientX, e.clientY];
   box = null;
   if (e.button !== 0 || state.cameraView || gizmoHot()) return;
-  if (!e.shiftKey) return;   // unmodified dragging orbits
+  if (!e.shiftKey || state.mode === 'edit') return;   // unmodified dragging orbits; no box select while posing
   if ((state.mode === 'edit' && pickHandle(e)) || pickCompose(e)) return;   // starting on a doll or the camera = a click, not a box
   box = { x0: e.clientX, y0: e.clientY, add: e.shiftKey };
 });
@@ -428,6 +432,7 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   if (moved || e.onName || state.cameraView || gizmoDragging() || gizmoHot()) return;
   const joint = state.mode === 'edit' && pickJoint(e);
   if (joint) { selectJoint(joint); return; }   // anything else leaves edit mode
+  if (state.mode === 'edit') { if (state.joint) selectJoint(null); return; }   // posing: a click off the joints only drops the joint; Done leaves
   const hit = pickCompose(e);
   const add = e.shiftKey || e.ctrlKey || e.metaKey;
   if (!hit) { if (!add) deselect(); }
