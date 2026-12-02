@@ -335,6 +335,19 @@ html, body, #center { background: var(--ds-viewport); }
 #objectList .hidden-obj .eye::before {
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M4 4l16 16'/%3E%3C/svg%3E");
           mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M4 4l16 16'/%3E%3C/svg%3E"); }
+/* lock: same size and look as the eye, always shown; open lock = unlocked, closed lock = locked */
+:is(#objectList, #camRow) .lock { width: 32px; height: 32px; padding: 0; font-size: 0; display: grid; place-items: center; background: none; border-color: transparent; color: var(--ds-text); opacity: 1; }
+:is(#objectList li, #camRow).selected .lock { color: var(--ds-on-selected); }
+:is(#objectList, #camRow) .lock::before { content: ""; width: 18px; height: 18px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 7.7-1.5'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 7.7-1.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+:is(#objectList .locked-obj, #camRow.locked-obj) .lock::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");
+          mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E"); }
+.tfLocked { opacity: .45; }
+/* camera row: the lens details sit right after the name, the lock on the far right */
+#outliner #camRow .name { flex: none; }
+#outliner #camRow #camSummary { flex: 1; }
 
 /* transform: title left, chevron right */
 details.sec.transform > summary h2 > span { flex: 1; display: flex; justify-content: space-between; align-items: center; }
@@ -820,8 +833,8 @@ body.bodyTrackingOn #editSide #bodyTracking > .row { display: none !important; }
 .camRow, #objectList li { min-height: 36px; padding-top: 2px; padding-bottom: 2px; align-items: center; }
 #objectList .objIcon, .dhCamIcon, .dhCamIcon svg { width: 18px; height: 18px; flex: none; display: block; }
 .dhCamIcon { display: grid; place-items: center; }
-#objectList .eye { width: 28px; height: 28px; align-self: center; }
-#objectList .eye::before { width: 16px; height: 16px; }
+#objectList .eye, :is(#objectList, #camRow) .lock { width: 28px; height: 28px; align-self: center; }
+#objectList .eye::before, :is(#objectList, #camRow) .lock::before { width: 16px; height: 16px; }
 .camRow .name, #objectList .nameCol .name { line-height: 20px; }
 #objectList .nameCol { flex-direction: row; align-items: center; gap: 8px; }
 #objectList .nameCol .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -833,8 +846,8 @@ html[data-theme=dark] #objectList .detailCount { background: rgba(255, 255, 255,
 /* compact rows: 30px high, 16px icons, everything on one centre line */
 .camRow, #objectList li { min-height: 30px; padding-top: 0; padding-bottom: 0; gap: 8px; }
 #objectList .objIcon, .dhCamIcon, .dhCamIcon svg { width: 16px; height: 16px; }
-#objectList .eye { width: 24px; height: 24px; }
-#objectList .eye::before { width: 14px; height: 14px; }
+#objectList .eye, :is(#objectList, #camRow) .lock { width: 24px; height: 24px; }
+#objectList .eye::before, :is(#objectList, #camRow) .lock::before { width: 14px; height: 14px; }
 #objectList .detailCount, #objectList li.selected .detailCount { min-width: 18px; height: 18px; padding: 0 5px; font-size: 10.5px; }
 .camRow .name, #objectList .nameCol .name { font-size: 13px; line-height: 18px; }
 /* the camera and object list scroll together, showing the camera and 7.5 objects
@@ -854,7 +867,7 @@ html[data-theme=dark] #tabs .tabCount { background: rgba(255, 255, 255, .16); co
 #objectList li.selected .detailCount { color: inherit; opacity: .7; }
 #objectList li.selected .detailCount, html[data-theme=dark] #objectList li.selected .detailCount { color: var(--ds-on-selected); opacity: .6; }
 /* eye button: only the drawn icon takes space (the hidden 👁 text no longer adds an invisible row), so it sits on the row's centre line */
-#objectList .eye { display: flex; align-items: center; justify-content: center; line-height: 0; }
+#objectList .eye, :is(#objectList, #camRow) .lock { display: flex; align-items: center; justify-content: center; line-height: 0; }
 
 /* scrollbars everywhere: no arrow buttons, a rounded track with a rounded thumb */
 * { scrollbar-color: auto !important; scrollbar-width: auto !important; }   /* let the styled scrollbar below apply in Chrome / Edge / Safari */
@@ -992,8 +1005,8 @@ html[data-theme=dark] :hover::-webkit-scrollbar-thumb:hover { background-color: 
 #fileMenu #btnFileIcon:hover { background: var(--ds-highlight-low); }
 #btnHelp:hover, #toolStrip #btnAdd:not(.open):hover { background: var(--ds-highlight-low); }
 #editSide #btnEditPosture.postureStart:hover { background: color-mix(in srgb, var(--ds-highlight) 30%, var(--ds-surface)); border-color: #f83ca4; }
-#objectList button.icon.eye:hover { background: var(--ds-on-surface); border-color: transparent; }
-html[data-theme=dark] #objectList button.icon.eye:hover { background: rgba(255, 255, 255, .12); }
+#objectList button.icon.eye:hover, :is(#objectList, #camRow) button.icon.lock:hover { background: var(--ds-on-surface); border-color: transparent; }
+html[data-theme=dark] #objectList button.icon.eye:hover, html[data-theme=dark] :is(#objectList, #camRow) button.icon.lock:hover { background: rgba(255, 255, 255, .12); }
 details.sec.transform > summary:hover .chev { background: var(--ds-highlight); }
 select:hover:not(:disabled):not(:focus), #side .field select:hover:not(:disabled):not(:focus) { border-color: var(--ds-text-low); }
 #includeList .checkRow:hover { background: var(--ds-highlight-low); box-shadow: 0 0 0 4px var(--ds-highlight-low); border-radius: 4px; }   /* the shadow widens the highlight without moving anything */

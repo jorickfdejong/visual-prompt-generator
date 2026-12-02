@@ -47,8 +47,8 @@ export function updateGizmo() {
   tc.setMode(scaling ? 'scale' : 'translate');
   showStretch(scaling && !!stretchTarget());
   rc.setSpace(camera ? 'local' : 'world');
-  if (camera) attachGizmo(shotCam);
-  else if (selObjs().some((o) => !o.hidden)) { placePivot(); attachGizmo(pivot, { turn: !scaling }); }
+  if (camera) { if (state.cameraLocked) detachGizmo(); else attachGizmo(shotCam); }   // a locked camera gets no handles
+  else if (selObjs().some((o) => !o.hidden && !o.locked)) { placePivot(); attachGizmo(pivot, { turn: !scaling }); }
   else detachGizmo();
 }
 // every selected doll, whether one ('obj') or several ('multi')
@@ -88,7 +88,7 @@ export function placePivot() {
   pivot.updateMatrixWorld(true);
 }
 export function selectMany(objs) {
-  objs = [...new Set(objs)].filter((o) => !o.hidden && state.objects.includes(o));
+  objs = [...new Set(objs)].filter((o) => !o.hidden && !o.locked && state.objects.includes(o));
   if (state.mode === 'edit' && !(objs.length === 1 && objs[0] === state.editing)) exitEdit({ restoreView: false });
   if (!objs.length) { deselect(); return; }
   if (objs.length === 1) { selectObject(objs[0]); return; }
@@ -330,7 +330,7 @@ export function rayFrom(e) {
 export function pickCompose(e) {
   if (state.noPicking) return null;   // tutorial step 1: objects can't be hovered, clicked or dragged yet (tutorial.js)
   rayFrom(e);
-  const targets = state.objects.filter((o) => !o.hidden).flatMap((o) => o.meshes).concat(camModel.children);
+  const targets = state.objects.filter((o) => !o.hidden && !o.locked).flatMap((o) => o.meshes).concat(state.cameraLocked ? [] : camModel.children);
   const hit = raycaster.intersectObjects(targets, false)[0] || pickNear(e);
   if (!hit) return null;
   if (hit.object.userData.isCamera) return { camera: true, point: hit.point };
@@ -338,7 +338,7 @@ export function pickCompose(e) {
 }
 // a click just beside a doll (e.g. between arm and body) still grabs it: look 8px, then 16px around the pointer
 function pickNear(e) {
-  const meshes = state.objects.filter((o) => !o.hidden).flatMap((o) => o.meshes);
+  const meshes = state.objects.filter((o) => !o.hidden && !o.locked).flatMap((o) => o.meshes);
   let best = null;
   for (const r of [8, 16]) {
     for (let i = 0; i < 8 && !best; i++) {
@@ -399,7 +399,7 @@ export function objsInBox(x0, y0, x1, y1) {
   const minX = Math.min(x0, x1), maxX = Math.max(x0, x1), minY = Math.min(y0, y1), maxY = Math.max(y0, y1);
   const bb = new THREE.Box3(), v = new THREE.Vector3();
   return state.objects.filter((o) => {
-    if (o.hidden) return false;
+    if (o.hidden || o.locked) return false;
     bb.setFromObject(o.root);
     // screen-space rectangle of the doll's bounding box
     let sx0 = Infinity, sy0 = Infinity, sx1 = -Infinity, sy1 = -Infinity, front = false;

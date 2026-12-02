@@ -34,7 +34,7 @@ export function addObject(type, data = {}) {
   const T = TYPES[type];
   const accent = data.accent || ACCENTS[state.objects.length % ACCENTS.length];
   const parts = T.create(accent);
-  const obj = { id: data.id || 'o' + Date.now().toString(36) + (idCounter++), type, accent, hidden: !!data.hidden, details: { ...T.defaultDetails(), ...(data.details || {}) }, ...parts };
+  const obj = { id: data.id || 'o' + Date.now().toString(36) + (idCounter++), type, accent, hidden: !!data.hidden, locked: !!data.locked, details: { ...T.defaultDetails(), ...(data.details || {}) }, ...parts };
   obj.details.custom = (obj.details.custom || []).map((c) => ({ ...c }));
   if (!obj.details.name) obj.details.name = nextName(T.baseName);
   obj.meshes.forEach((m) => { m.userData.objId = obj.id; });
@@ -49,7 +49,7 @@ export function addObject(type, data = {}) {
 }
 export function serializeObject(o) {
   return {
-    id: o.id, type: o.type, accent: o.accent, hidden: o.hidden,
+    id: o.id, type: o.type, accent: o.accent, hidden: o.hidden, locked: o.locked,
     details: JSON.parse(JSON.stringify(o.details)),
     pos: o.root.position.toArray().map((v) => +v.toFixed(4)),
     quat: o.root.quaternion.toArray().map((v) => +v.toFixed(5)),
@@ -86,7 +86,7 @@ export function duplicateSelection() {
   if (objs.length === 1) duplicateObject(objs[0]);
   else if (objs.length > 1) selectMany(objs.map((o) => duplicateObject(o, false)));
 }
-export function deleteSelection() { [...selObjs()].forEach(removeObject); }
+export function deleteSelection() { selObjs().filter((o) => !o.locked).forEach(removeObject); }   // locked objects stay
 
 // copy / paste (internal clipboard; each paste lands one cell further along X)
 export let clip = null, pasteCount = 0;
