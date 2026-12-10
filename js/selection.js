@@ -236,7 +236,7 @@ const VIEW_KEYS = [
   ['One finger', 'Drag empty space to orbit'], ['Ctrl + Two fingers', 'Scroll to orbit'],
   ['Shift + Two fingers', 'Scroll to pan'], ['Two fingers', 'Scroll or pinch to zoom'],
 ];
-// Draw keyboard keys and pointer buttons in Help and the tutorial.
+// Draw keyboard keys and pointer buttons in Help and the hints.
 export const keysHTML = (k) => k.split(' + ').map((x) => `${inputIcon(x)}<kbd>${x.replace(' mouse', '')}</kbd>`).join(' + ');
 export const navKeys = (pad) => VIEW_KEYS.filter(([k]) => /finger/.test(k) === pad);
 /* Help: a "?" button in the viewport corner that opens the shortcuts and an explanation for the current mode */
@@ -252,7 +252,7 @@ export function renderHelp() {
        <div class="helpPresets" role="radiogroup" aria-label="Keyboard shortcuts">
          ${Object.entries(SHORTCUT_PRESETS).map(([key, preset]) => `<button type="button" role="radio" data-preset="${key}" aria-checked="${key === shortcutPreset()}"${key === shortcutPreset() ? ' class="on"' : ''}><img src="assets/tool-logos/${key}.svg" width="20" height="20" alt=""><span>${preset.label}</span></button>`).join('')}
        </div>
-       <button id="btnTutorial">Start the tutorial</button>
+       <div id="helpStart"></div>
        <h4>View</h4>${nav}
        <h4>Selecting</h4>${rows([['Shift + Click', 'Add/remove selection'], ['Ctrl + A', 'Select all objects']])}
        <h4>Transform</h4>${rows([...shortcutKeys('transform').map((key) => [key, 'Move and rotate mode']), ['Arrows', 'Move horizontally'], ...shortcutKeys('scale').map((key) => [key, 'Scaling mode'])])}
@@ -331,7 +331,6 @@ export function rayFrom(e) {
 const posingOnly = () => (state.mode === 'edit' && state.editing ? state.editing : null);
 const pickable = () => (posingOnly() ? [posingOnly()] : state.objects.filter((o) => !o.hidden && !o.locked));
 export function pickCompose(e) {
-  if (state.noPicking) return null;   // tutorial step 1: objects can't be hovered, clicked or dragged yet (tutorial.js)
   rayFrom(e);
   const posing = posingOnly();
   const targets = pickable().flatMap((o) => o.meshes).concat(posing || state.cameraLocked ? [] : camModel.children);

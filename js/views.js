@@ -15,15 +15,13 @@ const VIEWS = [   // label, theta, phi
 const CENTER = orbit.target.clone();   // where a new scene starts: the middle of the floor
 const TIME = 280;
 const LIFT = 0.16;   // lowest height a side view looks at, per unit of distance
-let raf = 0, count = 0;
+let raf = 0;
 export const viewMoving = () => !!raf;
-export const viewCount = () => count;   // how often a view was picked
 function stop() { cancelAnimationFrame(raf); raf = 0; }
 
 export function showView(i) {
   if (state.cameraView || !orbit.enabled) return;
   stop();
-  count++;
   const [, theta, phi] = VIEWS[i];
   const s = new THREE.Spherical().setFromVector3(editCam.position.clone().sub(orbit.target));
   const from = orbit.target.clone(), to = CENTER.clone();

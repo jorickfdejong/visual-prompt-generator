@@ -128,7 +128,10 @@ Export always gives two **reference images**: a neutral grey render and a depth 
 | `stretch.js` | Scaling width, height and depth separately |
 | `hover.js` | Outline and name of the object under the pointer |
 | `nav-mode.js` | Easy / Pro navigation |
-| `tutorial.js` | Guided tour (also from the ? panel) |
+| `hints.js` | Hint bubbles: one at a time, remembers which were seen |
+| `empty-hint.js`, `feature-hints.js` | The hints: empty scene, one-time tips when a feature is first opened (camera, posture and details of a selected doll in two steps, World tab, posing) |
+| `gizmo-tips.js` | Tooltips on the move, turn and scale handles |
+| `help-checklist.js` | Getting started checklist card above the ? button (× shrinks it into the button), and Show checklist / Show tips again in the ? panel |
 | `details.js` | Counting and checking details |
 | `easy-drag.js` | Easy mode: drag objects, orbit |
 | `side-tabs.js` | Sidebar tabs: Objects and World |

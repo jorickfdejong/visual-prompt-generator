@@ -1,0 +1,93 @@
+/* hints (js/hints.js): a small speech bubble (white with a pink edge, dark in dark mode) next to what it explains: a short headline, at most two lines, and a ×.
+   Only the × catches the mouse. */
+#hintBubble {
+  position: fixed; left: 0; top: 0; z-index: 14; max-width: 280px; padding: 14px 40px 16px 18px;
+  background: var(--ds-dark, #121212); color: var(--ds-text-on-dark, #fff); border-radius: 12px;
+  font-size: 14px; line-height: 20px; box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+  pointer-events: none; animation: hintIn .2s ease-out;
+}
+#hintBubble[hidden] { display: none; }
+/* the add-your-first-object hint stays over the toolbar (it says what + does): the toolbar tooltips wait so they do not cover it */
+body:has(#hintBubble[data-id="empty"]:not([hidden])) #toolStrip .tip { display: none; }
+#hintBubble[data-side="center"] { max-width: 340px; padding: 16px 40px 17px; text-align: center; }
+#hintBubble b { font-weight: 600; }
+#hintBubble .hintTitle { display: block; margin: 0 0 2px; font-size: 14px; line-height: 20px; font-weight: 600; }
+#hintBubble .hintText { display: block; font-size: 13px; line-height: 18px; opacity: .85; }
+#hintBubble .hintClose { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; min-width: 0; padding: 0; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: none; color: inherit; opacity: .7; cursor: pointer; pointer-events: auto; }
+/* under the text: "1 of 2" with Back and Next in a hint of a few steps, else Got it (same quiet button) */
+#hintBubble .hintFoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px -22px 0 0; min-height: 28px; }
+/* Back: lighter than Next and Got it, only text until hovered */
+#hintBubble .hintNext.hintBack { background: none; opacity: .7; font-weight: 500; }
+#hintBubble .hintNext.hintBack:hover { opacity: 1; }
+#hintBubble .hintBtns { display: flex; gap: 6px; margin-left: auto; }
+#hintBubble .hintStep { font-size: 12px; opacity: .65; font-variant-numeric: tabular-nums; }
+#hintBubble .hintNext { min-width: 0; height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: color-mix(in srgb, currentColor 10%, transparent); color: inherit;
+  font-family: inherit; font-size: 13px; font-weight: 600; line-height: 28px; cursor: pointer; pointer-events: auto; }
+#hintBubble .hintNext:hover { background: color-mix(in srgb, currentColor 18%, transparent); }
+#hintBubble .hintClose:hover { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); }
+#hintBubble .hintClose svg { width: 14px; height: 14px; vertical-align: 0; stroke-width: 2; stroke-linecap: round; }
+#hintBubble kbd { display: inline-block; min-width: 20px; padding: 0 5px; border-radius: 5px; background: color-mix(in srgb, currentColor 12%, transparent); color: inherit;
+  font: inherit; font-size: 13px; text-align: center; }
+#hintBubble svg { width: 16px; height: 16px; vertical-align: -3px; stroke: currentColor; fill: none; }
+/* the arrow: a small square turned 45°, on the side that faces the target */
+#hintBubble::after { content: ''; position: absolute; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); }
+#hintBubble[data-side="right"]::after { left: -5px; top: calc(var(--arrow) - 5px); }
+#hintBubble[data-side="left"]::after { right: -5px; top: calc(var(--arrow) - 5px); }
+#hintBubble[data-side="bottom"]::after { top: -5px; left: calc(var(--arrow) - 5px); }
+#hintBubble[data-side="top"]::after { bottom: -5px; left: calc(var(--arrow) - 5px); }
+#hintBubble[data-side="center"]::after { display: none; }
+@keyframes hintIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #hintBubble { animation: none; } }
+.hintLive { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* gizmo tooltips (js/gizmo-tips.js): like the toolbar tooltips, next to the pointer */
+#gizmoTip { position: fixed; left: 0; top: 0; z-index: 14; padding: 4px 8px; border-radius: 8px; pointer-events: none; white-space: nowrap;
+  background: var(--ds-dark, #121212); color: var(--ds-text-on-dark, #fff); font-size: 12px; line-height: 18px; }
+#gizmoTip[hidden] { display: none; }
+#gizmoTip kbd { padding: 0 4px; border-radius: 4px; background: color-mix(in srgb, currentColor 12%, transparent); color: inherit; font: inherit; }
+
+/* getting started (js/help-checklist.js): a card above the ? button; × shrinks it into the button */
+#startCard { position: absolute; left: 0; bottom: 56px; width: 260px; box-sizing: border-box; padding: 12px 12px 14px 16px;
+  background: var(--ds-surface); color: var(--ds-text); border-radius: var(--ds-radius-md); box-shadow: var(--ds-float);
+  transform-origin: 22px calc(100% + 34px); }   /* the middle of the ? button below it */
+#startCard[hidden] { display: none; }
+#startCard.moving { transition: transform .28s cubic-bezier(.3, 0, .2, 1), opacity .22s ease; }
+#startCard.gone { transform: scale(.08); opacity: 0; pointer-events: none; }
+#help:has(#helpPanel:not([hidden])) #startCard { display: none; }   /* the ? panel takes its place */
+#startCard header { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+#startCard h3 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ds-text); text-transform: none; letter-spacing: 0; }
+#startCard .startCount { font-size: 12px; color: var(--ds-text-low); }
+/* all done: a green check in place of the count */
+#startCard .startDone { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #16a34a; }
+#startCard .startDone svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#startCard .startClose { margin-left: auto; width: 28px; height: 28px; min-width: 0; padding: 0; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: none; color: var(--ds-text-low); }
+#startCard .startClose:hover { background: var(--ds-highlight-low); color: var(--ds-text); }
+#startCard .startClose svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; }
+#startCard .startList { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 13px; line-height: 18px; }
+#startCard .startList li { display: flex; align-items: center; gap: 8px; }
+/* the button a hovered step is about */
+.startLit { outline: 2px solid var(--ds-highlight) !important; outline-offset: 2px; }
+#startCard .startList i { flex: none; width: 18px; height: 18px; box-sizing: border-box; display: grid; place-items: center; border: 1.5px solid currentColor; border-radius: 50%;
+  font-size: 11px; font-style: normal; opacity: .5; }
+#startCard .startList li.done i { background: var(--ds-highlight, #fe7fc9); border-color: var(--ds-highlight, #fe7fc9); color: #121212; opacity: 1; }
+#startCard .startList li.done span { text-decoration: line-through; opacity: .6; }
+/* the ? panel: Show checklist and Show tips again side by side */
+#help #helpPanel #helpStart { display: flex; gap: 8px; margin: 0 0 20px; }
+#help #helpPanel #helpStart button { flex: 1; margin: 0; }
+
+/* the bubble takes the surface colour (white, dark in dark mode) with a pink edge so it stands out */
+#hintBubble { background: var(--ds-surface, #121212); color: var(--ds-text, #fff); border: 1px solid var(--ds-highlight, #f83ca4); box-shadow: var(--ds-float); }
+/* the arrow gets the pink edge on its two outer sides */
+#hintBubble::after { border: 0 solid var(--ds-highlight, #f83ca4); }
+#hintBubble[data-side="top"]::after { bottom: -6px; border-right-width: 1px; border-bottom-width: 1px; }
+#hintBubble[data-side="bottom"]::after { top: -6px; border-left-width: 1px; border-top-width: 1px; }
+#hintBubble[data-side="right"]::after { left: -6px; border-left-width: 1px; border-bottom-width: 1px; }
+#hintBubble[data-side="left"]::after { right: -6px; border-right-width: 1px; border-top-width: 1px; }
+
+/* the hover tooltips float like the toolbar and menus: surface colour (white, dark in dark mode) and float shadow */
+:is(#toolStrip .tip, #btnHelp .tip, #viewBar .tip, #objKindTip, #gizmoTip) {
+  background: var(--ds-surface, #121212); color: var(--ds-text, #fff); border-color: var(--ds-surface, #121212); box-shadow: var(--ds-float);   /* edge invisible: same size as in light mode */
+}
+:is(#toolStrip .tip, #btnHelp .tip, #viewBar .tip, #gizmoTip) kbd { background: color-mix(in srgb, currentColor 12%, transparent); color: var(--ds-text, #fff); border-color: transparent; }

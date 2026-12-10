@@ -50,7 +50,7 @@ button {
 button:hover:not(:disabled) { border-color: #59606a; background: #353a41; }
 button:disabled { opacity: .45; cursor: default; }
 button.primary { background: var(--accent); border-color: var(--accent); color: #1d1f23; font-weight: 600; }
-button.primary:hover:not(:disabled) { background: #f5b061; }
+button.primary:hover:not(:disabled) { background: #ffa2da; }   /* pink hover, as in design-system.css */
 button.active { border-color: var(--accent); color: var(--accent); }
 button.icon { padding: 3px 7px; }
 button.danger:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }

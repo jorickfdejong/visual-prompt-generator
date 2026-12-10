@@ -131,11 +131,13 @@ h3.sub, .tfLabel { font-weight: 600; }
 #btnPose:hover:not(:disabled) { background: var(--ds-highlight-low); border-color: var(--ds-surface); }
 
 /* tooltips stay dark (design system "onDark" style) */
-#toolStrip .tip, #btnHelp .tip, #viewBar .tip, #tutNextTip, #objKindTip, #toast {
+#toolStrip .tip, #btnHelp .tip, #viewBar .tip, #objKindTip, #toast {
   background: var(--ds-dark); color: var(--ds-text-on-dark); border-color: var(--ds-dark); border-radius: 8px;
 }
 #toast { border-radius: var(--ds-radius-round); padding: 8px 16px; }
 body.camview #camHint { color: var(--ds-text); }
+/* while framing the shot the sidebar cannot be used (inert, js/camera.js) */
+body.camview #side { opacity: .4; pointer-events: none; user-select: none; transition: opacity .15s; }
 
 /* dropdown menus */
 #fileDrop, #addDrop { background: var(--ds-surface); border-color: var(--ds-line); border-radius: var(--ds-radius-md); box-shadow: var(--ds-float); padding: 6px; }
@@ -149,7 +151,7 @@ body.camview #camHint { color: var(--ds-text); }
 #nameLayer div.sel span { color: var(--ds-text-low); }
 
 /* ---------- panels, modals, help ---------- */
-#helpPanel, #help #helpPanel, .modalBox, .navAskBox, #tutCard, #nameBox, .promptCard, #downloadGuide > div, .partyBox {
+#helpPanel, #help #helpPanel, .modalBox, .navAskBox, #nameBox, .promptCard, #downloadGuide > div, .partyBox {
   background: var(--ds-surface); color: var(--ds-text); border-color: var(--ds-line); border-radius: var(--ds-radius-md); box-shadow: var(--ds-float);
 }
 #helpPanel dt { color: var(--ds-text); }
@@ -171,26 +173,7 @@ body.camview #camHint { color: var(--ds-text); }
 .envCheckMsg { background: var(--ds-danger-low); color: var(--ds-danger); border-radius: var(--ds-radius-sm); }
 .field.env-missing > label { color: var(--ds-danger); }
 
-/* tutorial */
-#tutRoot.tutNoTarget { background: rgba(18, 18, 18, .3); }
-#tutTasks li.now { background: var(--ds-on-surface); }
-#tutCard #tutTasks .tutNote { background: var(--ds-highlight-low); border-left-color: var(--ds-highlight); }
-#tutCard .tutHint { color: var(--ds-text); }
 #helpPanel h4 { border-top-color: var(--ds-line); }
-.tutBtns button { border-radius: var(--ds-radius-round); background: var(--ds-surface); border-color: var(--ds-line); }
-.tutBtns .tutGhost { background: none; border-color: transparent; }
-/* tutorial buttons, from the Figma button component: Next = primary xsmall (32px, Body6 medium 14/18), Skip = tertiary text button */
-.tutBtns .tutPrimary, .tutBtns .tutGhost { height: 32px; padding: 0 12px; border-radius: var(--ds-radius-sm); font-size: 14px; line-height: 18px; font-weight: 500; filter: none; }
-.tutBtns .tutPrimary:not(:disabled) { background: var(--ds-highlight); border-color: var(--ds-highlight); color: var(--ds-text); }   /* components/button/bg/based/default */
-.tutBtns .tutPrimary:hover:not(:disabled) { background: #ffa2da; border-color: #ffa2da; filter: none; }   /* …/hover */
-.tutBtns .tutPrimary:active:not(:disabled) { background: #f83ca4; border-color: #f83ca4; }   /* …/pressed */
-.tutBtns .tutPrimary:disabled { background: var(--ds-disabled-bg); border-color: var(--ds-disabled-bg); color: var(--ds-text-disabled); }   /* …/disabled */
-.tutBtns .tutGhost { color: var(--ds-text-low); }
-.tutBtns .tutGhost:hover { background: var(--ds-highlight-low); color: var(--ds-text); }
-#tutCard button:focus-visible { outline: 2px solid var(--ds-highlight); outline-offset: 2px; }
-/* the last step's Finish: primary default size (48px, Body4 medium 20/24), full width */
-#tutCard #tutNext.tutFinish { height: 48px; padding: 0 24px; border-radius: var(--ds-radius-sm); font-size: 20px; line-height: 24px; font-weight: 500; }
-#tutArrow .edge { stroke: var(--ds-surface); }
 
 /* field labels use the default text colour, like the Figma "Label" */
 .field label, .field > span { color: var(--ds-text); }
@@ -413,7 +396,7 @@ details.sec.transform[open] > summary .chev { transform: none; }
 
 /* ---------- revision 2 (Bright's notes in Figma) ---------- */
 /* sentence case everywhere */
-#addDrop .dropTitle, #helpPanel h4, #help #helpPanel h4, #tutCard .tutStep, .wizStep, section h2, details.sec > summary h2 { text-transform: none; letter-spacing: 0; }
+#addDrop .dropTitle, #helpPanel h4, #help #helpPanel h4, .wizStep, section h2, details.sec > summary h2 { text-transform: none; letter-spacing: 0; }
 #addDrop .dropTitle, #helpPanel h4 { font-size: 12px; font-weight: 600; }
 
 /* transform: chevron down when closed, up when open */
@@ -566,7 +549,7 @@ body.camview #camHint kbd svg { width: 16px; height: 16px; color: currentColor; 
   #navAsk .navAskOpts { gap: 8px; }
 }
 
-/* ---------- help panel: keyboard shortcut tiles with the tool logos, then the tutorial button ---------- */
+/* ---------- help panel: keyboard shortcut tiles with the tool logos, then getting started ---------- */
 #helpPanel .helpPresets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 16px; }
 #helpPanel .helpPresets button { height: 56px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   border: 1px solid var(--ds-line); border-radius: var(--ds-radius-sm); background: var(--ds-surface); color: var(--ds-text); font-size: 12px; line-height: 16px; font-weight: 500; box-shadow: none; }
@@ -575,12 +558,12 @@ body.camview #camHint kbd svg { width: 16px; height: 16px; color: currentColor; 
 #helpPanel .helpPresets button.on, #helpPanel .helpPresets button.on:hover { background: var(--ds-selected); border-color: transparent; color: var(--ds-on-selected); }
 #helpPanel .helpPresets button:focus-visible { outline: 2px solid var(--ds-highlight); outline-offset: 2px; }
 /* the design system's outline button: white, pink border, light pink on hover */
-#help #helpPanel #btnTutorial { height: 40px; margin: 0 0 20px; padding: 0 16px; border: 1px solid #f83ca4;   /* components/button/line/highlight/default */
+#help #helpPanel :is(#btnTipsAgain, #btnShowList) { height: 40px; margin: 0 0 20px; padding: 0 16px; border: 1px solid #f83ca4;   /* components/button/line/highlight/default */
   border-radius: var(--ds-radius-sm);
   background: var(--ds-surface); color: var(--ds-text); font-size: 16px; line-height: 22px; font-weight: 500; filter: none; }
-#help #helpPanel #btnTutorial:hover { background: var(--ds-highlight-low); border-color: #f83ca4; filter: none; }
-#help #helpPanel #btnTutorial:active { background: var(--ds-highlight); border-color: #a70d54; }
-#help #helpPanel #btnTutorial:focus-visible { outline: 2px solid var(--ds-highlight); outline-offset: 2px; }
+#help #helpPanel :is(#btnTipsAgain, #btnShowList):hover { background: var(--ds-highlight-low); border-color: #f83ca4; filter: none; }
+#help #helpPanel :is(#btnTipsAgain, #btnShowList):active { background: var(--ds-highlight); border-color: #a70d54; }
+#help #helpPanel :is(#btnTipsAgain, #btnShowList):focus-visible { outline: 2px solid var(--ds-highlight); outline-offset: 2px; }
 
 /* ---------- checked against the Figma design system (Foundation + Base Components) ----------
    text sizes on the type scale (10 / 12 / 14 / 16 / 20 …), weights regular 400 · medium 500 · bold 700,

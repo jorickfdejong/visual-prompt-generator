@@ -496,7 +496,7 @@ export function detailsHTML(o, { showPosture = true } = {}) {
     <button id="btnAddDetail">+ Add your own detail</button>`;
 }
 const detailsHead = () => `<h2 style="margin-top:14px">Details</h2>
-    <p class="hint detailsHint">Anything you fill in is added to the prompt.</p>`;
+    <p class="hint detailsHint">Anything you fill in is added to the prompt. Fields marked <span class="req" aria-hidden="true">*</span> are required.</p>`;
 const CUSTOM_HEAD = '<div class="customHead"><span>Detail</span><span>Value</span><span class="gap">✕</span></div>';
 
 /* Error handling for custom detail rows (shared by one object and several).

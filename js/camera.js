@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { $, ASPECTS, DEG, state } from './state.js';
-import { blenderControls, orbit, renderer, scene, setHelper, detachGizmo } from './scene.js';
+import { blenderControls, floor, orbit, renderer, scene, setHelper, detachGizmo } from './scene.js';
 import { exitEdit, selectCamera, selectMany, selectObject, updateModeBadge } from './selection.js';
 import { layoutInset } from './rendering.js';
 import { markDirty } from './prompt-panel.js';
@@ -62,6 +62,7 @@ export function enterCameraView() {
   if (state.mode === 'edit') exitEdit();
   state.cameraView = true;
   document.body.classList.add('camview');
+  $('#side').inert = true;   // the sidebar waits while framing the shot (dimmed in design-system.css)
   detachGizmo();
   orbit.enabled = false;
   // read the direction BEFORE creating the controls: their constructor re-aims the camera at (0,0,0)
@@ -69,12 +70,14 @@ export function enterCameraView() {
   const startPos = shotCam.position.clone(), startQuat = shotCam.quaternion.clone();
   pilot = new OrbitControls(shotCam, renderer.domElement);
   shotCam.position.copy(startPos); shotCam.quaternion.copy(startQuat);
+  // turn around what is in the middle of the shot (an object, else the floor), so the camera swings
+  // around the scene instead of on the spot; looking at nothing: as far as the nearest object
   let d = 5;
   const vis = state.objects.filter((o) => !o.hidden);
-  if (vis.length) {
-    d = Math.min(...vis.map((o) => o.root.position.distanceTo(shotCam.position)));
-    d = THREE.MathUtils.clamp(d, 1, 30);
-  }
+  const hit = new THREE.Raycaster(startPos, dir).intersectObjects([...vis.flatMap((o) => o.meshes), floor], false)[0];
+  if (hit) d = hit.distance;
+  else if (vis.length) d = Math.min(...vis.map((o) => o.root.position.distanceTo(shotCam.position)));
+  d = THREE.MathUtils.clamp(d, 1, 30);
   blenderControls(pilot);
   pilot.target.copy(shotCam.position).addScaledVector(dir, d);
   pilot.enableDamping = true;
@@ -86,6 +89,7 @@ export function enterCameraView() {
 export function exitCameraView() {
   state.cameraView = false;
   document.body.classList.remove('camview');
+  $('#side').inert = false;
   pilot?.dispose(); pilot = null;
   orbit.enabled = true;
   if (state.selected?.kind === 'camera') selectCamera();
