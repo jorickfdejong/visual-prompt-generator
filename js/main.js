@@ -28,6 +28,7 @@ import './posture-dock.js';
 import './pose-presets.js';
 import './body-timer.js';
 import './expert-mode.js';
+import './refusal-words.js';
 import { newFileWizard } from './new-file-wizard.js';
 import { matchesShortcut } from './shortcut-presets.js';
 import { startTutorial, tutorialDone } from './tutorial.js';
