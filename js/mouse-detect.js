@@ -5,10 +5,10 @@
    Mouse: a wheel notch, the middle button, or a drag with the right button. A notch is a wheelDelta of a multiple of 120
    (deltaY is no use: it is scaled by the screen and page zoom) that is not part of a finer scroll.
    Trackpad: three finer scroll or pinch events in a row.
+   Scrolling with Ctrl held counts for neither: some touchpads pinch that way, sending wheel notches.
    Limit: a high-resolution mouse wheel scrolls as finely as a trackpad.
    Passive capture listeners only; they never touch the events. ===================================================================== */
 const KEY = 'vpg.inputKind';
-const listeners = new Set();
 let kind = 'mouse', fine = 0, fineAt = -1e9, pending = 0, ctrl = false, right = null;
 try { kind = { mouse: 'mouse', pad: 'pad' }[localStorage.getItem(KEY)] || 'mouse'; } catch { /* unknown */ }
 function show() {
@@ -18,14 +18,12 @@ function show() {
 show();
 
 export const inputKind = () => kind;
-export const onInputKind = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 
 function set(k) {
   if (k === kind) return;
   kind = k;
   try { localStorage.setItem(KEY, k); } catch { /* not remembered */ }
   show();
-  listeners.forEach((fn) => fn());
 }
 
 const opt = { capture: true, passive: true };
@@ -42,6 +40,9 @@ window.addEventListener('pointermove', (e) => {
 window.addEventListener('wheel', (e) => {
   const now = performance.now(), x = e.wheelDeltaX || 0, y = e.wheelDeltaY || 0;   // Shift turns a notch sideways
   const pinch = e.ctrlKey && !ctrl;   // a pinch comes as Ctrl without the key
+  // Ctrl held: zooming with the mouse wheel, or a touchpad driver that pinches as Ctrl plus whole
+  // notches (it presses Ctrl itself), so it tells nothing about the device
+  if (e.ctrlKey && ctrl) return;
   if (e.deltaMode === 1 || (!pinch && !!x !== !!y && (x || y) % 120 === 0)) {
     // a finer scroll can hit a multiple of 120 by chance: wait whether more of it follows
     if (now - fineAt > 300 && !pending) pending = setTimeout(() => { pending = 0; set('mouse'); }, 100);

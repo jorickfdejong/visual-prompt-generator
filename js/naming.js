@@ -74,8 +74,7 @@ function next() {
   input.focus();
   tick();
 }
-// the tutorial card stays usable
-const allowed = (el) => !!el?.closest?.('#nameBox, #tutRoot');
+const allowed = (el) => !!el?.closest?.('#nameBox');
 function refuse() {
   const { box, input, msg } = cur;
   msg.textContent = problem(input.value) || 'Press Enter to use this name';
@@ -103,7 +102,7 @@ function finish(keep) {
   next();
 }
 
-/* ---------- at the object, inside the window, and not under the tutorial card ---------- */
+/* ---------- at the object, inside the window ---------- */
 const M = 8;
 function place() {
   const { o, box } = cur, r = vp.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight;
@@ -113,18 +112,8 @@ function place() {
   const maxX = Math.max(M, innerWidth - bw - M), maxY = Math.max(M, innerHeight - bh - M);
   const fit = (x, y) => [THREE.MathUtils.clamp(x, M, maxX), THREE.MathUtils.clamp(y, M, maxY)];
   // inside the viewport first, then inside the window
-  let [x, y] = fit(THREE.MathUtils.clamp(r.left + top.x - bw / 2, r.left + M, Math.max(r.left + M, r.right - bw - M)),
+  const [x, y] = fit(THREE.MathUtils.clamp(r.left + top.x - bw / 2, r.left + M, Math.max(r.left + M, r.right - bw - M)),
     THREE.MathUtils.clamp(r.top + top.y - 12 - bh, r.top + M, Math.max(r.top + M, r.bottom - bh - M)));
-  const card = document.querySelector('#tutCard')?.getBoundingClientRect();
-  if (card) {
-    const hits = (a, b) => a < card.right + M && a + bw > card.left - M && b < card.bottom + M && b + bh > card.top - M;
-    if (hits(x, y)) {
-      const free = [[card.left - bw - M, y], [card.right + M, y], [x, card.top - bh - M], [x, card.bottom + M]]
-        .filter(([a, b]) => { const [c, d] = fit(a, b); return Math.abs(a - c) + Math.abs(b - d) < 1; })
-        .sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y));
-      if (free.length) [x, y] = free[0];
-    }
-  }
   box.style.left = Math.round(x) + 'px'; box.style.top = Math.round(y) + 'px';
 }
 function tick() {
@@ -142,7 +131,7 @@ window.addEventListener('keydown', (e) => {
   const inBox = cur.box.contains(e.target), k = e.key.toLowerCase();
   if (e.key === 'Tab') {
     e.preventDefault();
-    const all = [cur.input, ...cur.box.querySelectorAll('button'), ...document.querySelectorAll('#tutCard button:not(:disabled)')];
+    const all = [cur.input, ...cur.box.querySelectorAll('button')];
     all[(all.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus();
   } else if (e.key === 'Escape') { e.preventDefault(); refuse(); }
   else if (e.key === 'Enter' && e.target === cur.input) { e.preventDefault(); if (!e.repeat) submit(); }

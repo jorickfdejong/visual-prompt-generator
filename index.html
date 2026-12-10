@@ -7,12 +7,12 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="details.css">
-<link rel="stylesheet" href="tutorial.css">
 <link rel="stylesheet" href="feedback.css">
 <link rel="stylesheet" href="env-check.css">
 <link rel="stylesheet" href="grouping.css">
 <link rel="stylesheet" href="placement.css">
 <link rel="stylesheet" href="design-system.css">
+<link rel="stylesheet" href="hints.css">
 <script type="importmap">
 {
   "imports": {
@@ -40,7 +40,7 @@
         </div>
         <input type="file" id="sceneFile" accept=".json,application/json" hidden>
       </div>
-      <div id="inset" title="Shot camera — click to frame the shot"><span>CAMERA</span><b class="inset-edit" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><em>Edit shot</em></b></div>
+      <div id="inset" title="Camera — click to frame your image"><span>CAMERA</span><b class="inset-edit" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><em>Edit framing</em></b></div>
       <button id="btnBackEditor">← Back to editor <kbd>Esc</kbd></button>
       <div id="camHint">Two fingers, pinch or wheel to zoom · Ctrl + two fingers or middle mouse to orbit · Shift + two fingers or middle mouse to pan</div>
       <button id="btnEditDone" type="button" hidden>Done</button>
@@ -105,7 +105,7 @@
 
     <section id="imageSection">
       <h2>Details</h2>
-      <p class="hint detailsHint">Anything you fill in is added to the prompt.</p>
+      <p class="hint detailsHint">Anything you fill in is added to the prompt. Fields marked <span class="req" aria-hidden="true">*</span> are required.</p>
       <div class="field">
         <label for="visualStyle">Visual style<span class="req" aria-hidden="true">*</span></label>
         <select id="visualStyle" aria-required="true">

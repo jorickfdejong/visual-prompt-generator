@@ -139,10 +139,12 @@ button.bigDownload svg { width: 20px; height: 20px; fill: none; stroke: currentC
 /* Keep the view buttons clear of Help on narrow screens. */
 @container viewport (max-width: 480px) { #viewBar { bottom: 48px; } }
 #viewBar button { position: relative; padding: 2px 7px; border-radius: 12px; background: none; border-color: transparent; font-size: 11px; }
-#viewBar .tip { position: absolute; right: 0; bottom: calc(100% + 10px); white-space: pre; padding: 4px 8px; border-radius: 6px; font-size: 12px; color: var(--text);
+#viewBar .tip { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% + 10px); white-space: pre; padding: 4px 8px; border-radius: 6px; font-size: 12px; color: var(--text);
   background: #111316; border: 1px solid var(--line); pointer-events: none; opacity: 0; transition: opacity .12s; }
 #viewBar button:hover .tip { opacity: 1; }
 #viewBar .tipKey { margin-left: 8px; }
+/* the last view button sits at the edge of the view: its tooltip lines up on the right so it is not cut off */
+#viewBar button:last-child .tip { left: auto; right: 0; transform: none; }
 body.camview #viewBar { display: none; }
 @container viewport (max-width: 460px) { body.camview #camHint { left: 10px; right: auto; } }
 
@@ -188,12 +190,11 @@ body.dragging-obj #viewport canvas { cursor: grabbing !important; }
 #bodyTrackingPreview video { display: block; width: 100%; }
 #bodyTrackingPreview canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #bodyTrackingStatus:empty, #bodyVoiceStatus:empty, #bodyVoiceHeard:empty { display: none; }
-:is(#btnPose, #btnEditDone):hover:not(:disabled) { background: #f5b061; border-color: #fff; }
+:is(#btnPose, #btnEditDone):hover:not(:disabled) { background: #ffa2da; border-color: #fff; }   /* pink hover, as in design-system.css */
 
 .simPill { align-self: flex-start; display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11px; font-style: normal; font-weight: 600;
   color: var(--accent-2); background: rgba(75,163,240,.14); border: 1px solid rgba(75,163,240,.5); }
 #help { z-index: 6; }
-#btnTutorial { margin: 0 0 8px; }
 #navAsk { position: fixed; inset: 0; z-index: 16; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.6); }
 .navAskBox { width: min(560px, 100%); padding: 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
 .navAskBox h1 { font-size: 18px; margin: 0 0 4px; }
@@ -248,15 +249,14 @@ body:is(.has-mouse, .has-pad) #camHint { grid-template-columns: repeat(2, auto) 
 #toolToggle button:hover:not(:disabled) { color: var(--text); background: rgba(255,255,255,.07); }
 #toolToggle button.active, #toolToggle button.active:hover { background: var(--accent); color: #1d1f23; }
 #toolToggle button:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
-#help #helpPanel #btnTutorial { display: block; width: 100%; padding: 8px 12px; font-size: 13px; font-weight: 600; background: var(--accent); border-color: var(--accent); color: #1d1f23; }
-#help #helpPanel #btnTutorial:hover { filter: brightness(1.1); }
+#help #helpPanel :is(#btnTipsAgain, #btnShowList) { display: block; width: 100%; padding: 8px 12px; font-size: 13px; font-weight: 600; background: var(--accent); border-color: var(--accent); color: #1d1f23; }
+#help #helpPanel :is(#btnTipsAgain, #btnShowList):hover { filter: brightness(1.1); }
 #btnHelp svg { width: 19px; height: 19px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Controls: a panel where keys and actions meet on one line */
 #help #helpPanel { --keys: 168px; width: 390px; max-height: calc(100vh - 106px); padding: 16px 18px 18px; border-radius: 12px; background: var(--panel); font-size: 13px; scrollbar-color: var(--line) transparent; }
 #helpPanel h3 { margin-bottom: 10px; font-size: 16px; }
 #helpPanel h4 { margin: 12px 0 7px; padding: 12px 0 0 calc(var(--keys) + 16px); border-top: 1px solid var(--line); color: var(--accent); }
-#helpPanel #btnTutorial + h4 { border-top: 0; padding-top: 0; }
 #helpPanel dl { grid-template-columns: var(--keys) 1fr; gap: 7px 16px; }
 #helpPanel kbd { min-width: 22px; box-sizing: border-box; padding: 1px 6px; text-align: center; font-size: 12px; }
 /* the drawn mouse is a bit smaller than the keys next to it */

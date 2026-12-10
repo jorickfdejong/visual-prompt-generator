@@ -31,7 +31,10 @@ import './expert-mode.js';
 import './refusal-words.js';
 import { newFileWizard } from './new-file-wizard.js';
 import { matchesShortcut } from './shortcut-presets.js';
-import { startTutorial, tutorialDone } from './tutorial.js';
+import './empty-hint.js';
+import './feature-hints.js';
+import './gizmo-tips.js';
+import './help-checklist.js';
 import { commitHistory, deserializeScene, loadStored, renderSceneName, serializeScene, stepHistory, undoHist } from './persistence.js';
 
 /* =====================================================================
@@ -82,7 +85,6 @@ inset.onclick = enterCameraView;
 $('#btnBackEditor').onclick = exitCameraView;
 $('#btnEditDone').onclick = exitEdit;
 $('#btnAll').onclick = downloadAll;
-$('#helpPanel').addEventListener('click', (e) => { if (e.target.id === 'btnTutorial') { toggleHelp(false); startTutorial(); } });
 $('#notes').addEventListener('input', (e) => { state.notes = e.target.value; markDirty(); });
 $('#btnAddTuple').onclick = addCustomTuple;
 $('#customTuple').addEventListener('keydown', (e) => { if (e.key === 'Enter') addCustomTuple(); });
@@ -271,7 +273,7 @@ function frame() {
 }
 
 frame();
-// a new file (also the first visit) starts with the wizard, then the tour if it was not done yet
+// a new file (also the first visit) starts with the wizard; the hints (hints.js) wait until it is closed
 const WIZARD = 'vpg.wizard';   // still open in this tab: a reload asks again
 async function start() {
   let pending = false;
@@ -288,6 +290,5 @@ async function start() {
       commitHistory();   // undo does not take the name away
     }
   }
-  if (!tutorialDone()) startTutorial();
 }
 start();

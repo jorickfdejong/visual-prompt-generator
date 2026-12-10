@@ -49,6 +49,15 @@ function zoomBy(factor, at = null) {
   const cam = camOf(c);
   _off.copy(cam.position).sub(c.target);
   const before = _off.length();
+  if (c === pilot && factor < 1 && before * factor < 1) {
+    // camera view, close to the point it turns around: move on and push that point along, so it stays
+    // in front and the camera keeps swinging around the scene instead of turning on the spot
+    _d.copy(_off).setLength(-Math.max(before, 1) * (1 - factor));
+    cam.position.add(_d);
+    c.target.add(_d);
+    finish(c);
+    return;
+  }
   const len = THREE.MathUtils.clamp(_off.length() * factor, Math.max(c.minDistance || 0, 0.05), c.maxDistance || Infinity);
   _off.setLength(len);
   cam.position.copy(c.target).add(_off);
