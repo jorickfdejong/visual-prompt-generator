@@ -1,0 +1,2 @@
+/* Heads-up under a detail field with words that may make AI image generators refuse (js/refusal-words.js) */
+.refusalNote { margin: 8px 0;   /* same gap as between the detail fields */ padding: 8px 12px; font-size: 13px; line-height: 1.4; color: var(--ds-text, #191919); background: var(--ds-danger-low, #fbdce5); border: 1px solid var(--ds-danger, #e31c59); border-radius: var(--ds-radius-sm, 12px); }
