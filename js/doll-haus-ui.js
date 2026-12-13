@@ -6,7 +6,7 @@
    ===================================================================== */
 import { state } from './state.js';
 import { scene, floor, vp } from './scene.js';
-import { shotCam } from './camera.js';
+import { setCameraColor, shotCam } from './camera.js';
 import { grid } from './room.js';
 import { camViewLook } from './rendering.js';
 import { markDirty } from './prompt-panel.js';
@@ -80,6 +80,7 @@ drop.append(sep, btnTheme);
 function setTheme(t) {
   theme = t;
   document.documentElement.dataset.theme = t;
+  setCameraColor(getComputedStyle(document.documentElement).getPropertyValue('--ds-highlight').trim());
   btnTheme.setAttribute('aria-checked', t === 'dark');   // switch on = dark
   btnTheme.querySelector('.dhThemeName').textContent = t === 'dark' ? 'Dark' : 'Light';
   camViewLook.background = t === 'dark' ? '#121212' : '#ffffff';   // around the shot in camera view
@@ -164,7 +165,6 @@ function relabel() {
     const t = l.textContent.trim();
     if (t === 'Size (m)') l.innerHTML = 'Size<span class="unit">Meter</span>';
     else if (t === 'Direction') l.textContent = 'Light direction';
-    else if (t === 'Show') l.textContent = 'Show walls';
   });
 }
 relabel();

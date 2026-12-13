@@ -108,7 +108,6 @@ kbd { display: inline-block; background: transparent; border: 1px solid #fff; bo
 body.camview #fileMenu { display: none; }
 #outliner .camRow .name { flex: 1; }
 #outliner #camSummary { font-size: 10px; }
-#outliner #emptyHint { padding: 4px; }
 #objectList .eye { opacity: .55; border-color: transparent; background: none; }
 #objectList li:hover .eye, #objectList .hidden-obj .eye { opacity: 1; }
 /* floating tool buttons at the left edge: add (top), transform tools (below) */
