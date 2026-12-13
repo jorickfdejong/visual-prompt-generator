@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { $, DEG, ENV_FIELDS, SKIN_TONES, state } from './state.js';
 import { floor, orbit, scene } from './scene.js';
 import { imageStore, pickImage, rgbHex, withPixels } from './images.js';
-import { applyLight, applyRoom, PATTERNS } from './room.js';
+import { applyLight, applyRoom } from './room.js';
 import { shotCam } from './camera.js';
 import { applyMannequinPose, POSES } from './mannequin.js';
 import { buildImageCard, IMG_H } from './image-card.js';
@@ -26,7 +26,6 @@ export function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&a
 export function renderObjectList() {
   const ul = $('#objectList');
   ul.innerHTML = '';
-  $('#emptyHint').style.display = state.objects.length ? 'none' : 'block';
   $('#objCount').textContent = state.objects.length ? state.objects.length : '';
   $('#camRow').classList.toggle('selected', state.selected?.kind === 'camera');
   syncCameraLock();
@@ -104,6 +103,7 @@ export function renderContext() {
   const editing = state.mode === 'edit';
   const side = $('#editSide');
   const sel = state.selected;
+  el.hidden = !sel;
   const doll = sel?.kind === 'obj' && !sel.obj.hidden && TYPES[sel.obj.type].poseable ? sel.obj : null;
   side.hidden = !doll;
   $('#camSection').hidden = editing || sel?.kind !== 'camera';
@@ -129,7 +129,7 @@ export function renderContext() {
     if (o.type === 'image') bindImagePanel(el, o);
     bindDetails(el, o);
   } else {
-    el.innerHTML = `<p class="hint" style="margin:0">Select the camera or an object in the scene list above. Shift + drag over empty space to select several objects.</p>`;
+    el.innerHTML = '';
     return;
   }
   bindTransformInputs(el);
@@ -302,30 +302,25 @@ document.querySelectorAll('#toolStrip [data-tool]').forEach((b) => { b.onclick =
 
 export function renderWorldPanel() {
   const R = state.settings.room, W = R.walls;
-  const wallOptions = Object.entries(PATTERNS.walls).map(([k, p]) => `<option value="${k}" ${k === W.pattern ? 'selected' : ''}>${p.label}</option>`).join('');
-  const wallImageRow = W.pattern !== 'image' ? '' : `<div class="field"><label></label><div class="row" style="flex-wrap:nowrap">
-      <span class="hint" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(imageStore[W.imageId]?.name || 'no image')}</span>
-      <button id="replaceWallImage">Replace…</button></div></div>`;
   const num = (k, v) => `<input type="number" data-wnum="${k}" min="0.5" max="40" step="0.5" value="${v}">`;
   const el = $('#worldSection');
-  $('#envDetails').innerHTML = ENV_FIELDS.map((f) => `<div class="field"><label>${f.label}${f.optional ? "" : REQ}</label><input type="text" ${f.optional ? "" : `aria-required="true"`} data-env="${f.key}" value="${esc(state.environment[f.key] || '')}" placeholder="${esc(f.placeholder || '')}"></div>`).join('');
+  $('#envDetails').innerHTML = ENV_FIELDS.map((f) => {
+    const id = `env-${f.key}`;
+    const value = state.environment[f.key] || '';
+    const control = f.options
+      ? `<select id="${id}" data-env="${f.key}"><option value="">Default</option>${f.options.map((option) => `<option value="${esc(option)}" ${option === value ? 'selected' : ''}>${esc(option)}</option>`).join('')}</select>`
+      : `<input id="${id}" type="text" ${f.optional ? '' : 'aria-required="true"'} data-env="${f.key}" value="${esc(value)}" placeholder="${esc(f.placeholder || '')}">`;
+    return `<div class="field"><label for="${id}">${f.label}${f.optional ? '' : REQ}</label>${control}</div>`;
+  }).join('');
   el.innerHTML = `<h2>Room</h2>
     <div class="field"><label>Size (m)</label><div class="tfRow">
       <label class="tfField" title="Width (X): floor and back wall"><span class="ax" data-wscrub="width" title="Drag to adjust">W</span>${num('width', W.width)}</label>
       <label class="tfField" title="Depth (Z): floor and side walls"><span class="ax" data-wscrub="depth" title="Drag to adjust">D</span>${num('depth', W.depth)}</label>
-      <label class="tfField" title="Wall height"><span class="ax" data-wscrub="height" title="Drag to adjust">H</span>${num('height', W.height)}</label>
     </div></div>
     <h3 class="sub">Light</h3>
     <div class="field"><label for="lightDir">Direction</label><div class="row" style="flex-wrap:nowrap"><input type="range" id="lightDir" min="0" max="360" step="1" value="${R.light.direction}" title="Turn the light around the scene"><span id="lightDirVal" style="width:38px;text-align:right">${Math.round(R.light.direction)}°</span></div></div>
-    <div class="field"><label>Shadows</label><label class="checkRow"><input type="checkbox" id="lightShadows" ${R.light.shadows !== false ? 'checked' : ''}> Cast shadows</label></div>
-    <h3 class="sub">Walls</h3>
-    <div class="field"><label>Show</label><div class="row">
-      ${['back', 'left', 'right'].map((k) => `<label class="checkRow"><input type="checkbox" data-wall="${k}" ${W[k] ? 'checked' : ''}> ${k[0].toUpperCase() + k.slice(1)}</label>`).join('')}
-    </div></div>
-    <div class="field"><label for="wallLook">Look</label><select id="wallLook">${wallOptions}</select></div>
-    ${wallImageRow}
-    <p class="hint" style="margin:4px 0 0">The floor and walls share the same size. The back wall stands at −Z, behind the default camera view. Walls disappear when you orbit behind them.</p>`;
-  const changed = (rerender) => { applyRoom(); markDirty(); if (rerender) renderWorldPanel(); };
+    <div class="field"><label>Shadows</label><label class="checkRow"><input type="checkbox" id="lightShadows" ${R.light.shadows !== false ? 'checked' : ''}> Cast shadows</label></div>`;
+  const changed = () => { applyRoom(); markDirty(); };
   el.querySelector('#lightDir').addEventListener('input', (e) => {
     R.light.direction = +e.target.value;
     el.querySelector('#lightDirVal').textContent = `${e.target.value}°`;
@@ -333,14 +328,13 @@ export function renderWorldPanel() {
   });
   el.querySelector('#lightShadows').addEventListener('change', (e) => { R.light.shadows = e.target.checked; applyLight(); markDirty(); });
   $('#envDetails').querySelectorAll('[data-env]').forEach((inp) => inp.addEventListener('input', () => { state.environment[inp.dataset.env] = inp.value; markDirty(); }));
-  el.querySelectorAll('[data-wall]').forEach((inp) => inp.addEventListener('change', () => { W[inp.dataset.wall] = inp.checked; changed(false); }));
   el.querySelectorAll('[data-wnum]').forEach((inp) => inp.addEventListener('change', () => {
     const v = parseFloat(inp.value);
     if (Number.isFinite(v)) W[inp.dataset.wnum] = THREE.MathUtils.clamp(v, 0.5, 40);
     inp.value = W[inp.dataset.wnum];
-    changed(false);
+    changed();
   }));
-  // drag the W / D / H letter sideways to change the size (0.5 m per 4 px; Shift = 0.05 m steps), like the transform fields
+  // Drag W or D sideways to resize (0.5 m per 4 px, or 0.05 m with Shift).
   el.querySelectorAll('[data-wscrub]').forEach((ax) => {
     ax.addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -354,7 +348,7 @@ export function renderWorldPanel() {
         if (v === W[k]) return;
         W[k] = v;
         inp.value = v;
-        changed(false);
+        changed();
       };
       const up = () => { ax.removeEventListener('pointermove', move); document.body.classList.remove('scrubbing'); };
       ax.addEventListener('pointermove', move);
@@ -362,19 +356,6 @@ export function renderWorldPanel() {
       ax.addEventListener('pointercancel', up, { once: true });
     });
   });
-  const showWall = () => { if (!W.back && !W.left && !W.right) W.back = true; };
-  const chooseWallImage = async () => {
-    const id = await pickImage();
-    if (id) { W.pattern = 'image'; W.imageId = id; showWall(); }
-    changed(true);
-  };
-  el.querySelector('#wallLook').addEventListener('change', (e) => {
-    if (e.target.value === 'image' && !imageStore[W.imageId]) { chooseWallImage(); return; }
-    W.pattern = e.target.value;
-    showWall();
-    changed(true);
-  });
-  el.querySelector('#replaceWallImage')?.addEventListener('click', chooseWallImage);
 }
 
 // Image card: the picture, its stand and its real size
@@ -480,6 +461,7 @@ export function markCustomPosture(doll) {
 // Details of one object. Fields come from the object's type.
 export function detailsHTML(o, { showPosture = true } = {}) {
   const d = o.details;
+  const represents = TYPES[o.type].geometry && TYPES[o.type].fields.find((f) => f.asNoun);
   const fields = panelFields(o).filter((f) => !f.asNoun).map((f) => {
     if (f.key === 'pose') return showPosture ? `<div class="field"><span>Posture</span><span class="postureValue hint">${postureLabel(posturePreset(o))}</span></div>` : '';
     if (f.type === 'select') return `<div class="field"><label>${f.label}</label><select data-k="${f.key}">${f.options.map((v) => `<option value="${v}" ${d[f.key] === v ? 'selected' : ''}>${v || '—'}</option>`).join('')}</select></div>`;
@@ -490,7 +472,7 @@ export function detailsHTML(o, { showPosture = true } = {}) {
   const custom = d.custom.map((c, i) => `<div class="customItem" data-i="${i}"><div class="customRow"><input type="text" data-ck="${i}" value="${esc(c.key)}" placeholder="detail (e.g. glasses)"><input type="text" data-cv="${i}" value="${esc(c.value)}" placeholder="value (e.g. round)"><button class="icon danger" data-crm="${i}">✕</button></div></div>`).join('');
   return `${detailsHead()}
     <div class="field"><label for="objKind">Object type</label><input type="text" id="objKind" readonly value="${esc(typeWord(o)[0].toUpperCase() + typeWord(o).slice(1))}" aria-describedby="objKindTip"><span id="objKindTip" role="tooltip">The object type can't be changed</span></div>
-    <div class="field"><label for="objName">Name${REQ}</label><input aria-required="true" type="text" id="objName" value="${esc(d.name)}"></div>
+    <div class="field"><label for="objName">${represents ? represents.label : 'Name'}${REQ}</label><input aria-required="true" type="text" id="objName" value="${esc(represents ? d.subject || '' : d.name)}"${represents ? ` placeholder="${esc(represents.placeholder)}"` : ''}></div>
     ${fields}
     <div style="margin-top:4px">${d.custom.length ? CUSTOM_HEAD : ''}${custom}</div>
     <button id="btnAddDetail">+ Add your own detail</button>`;
@@ -538,10 +520,11 @@ function wireRowErrors(el, status, fresh) {
 }
 export function bindDetails(el, o) {
   const d = o.details;
+  const geometry = TYPES[o.type].geometry;
   const nameInput = el.querySelector('#objName');
   const applyName = () => {
-    setName(o, nameInput.value);
-    nameInput.value = d.name;
+    if (!geometry || nameInput.value.trim() !== (d.subject || '')) setName(o, nameInput.value);
+    nameInput.value = geometry ? d.subject || '' : d.name;
     const rowName = $('#objectList').querySelector(`li[data-obj="${CSS.escape(o.id)}"] .name`);
     if (rowName) rowName.textContent = d.name;
     const postureName = $('#postureDollName');

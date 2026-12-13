@@ -260,7 +260,7 @@ html, body, #center { background: var(--ds-viewport); }
   border: 0; border-radius: 10px; background: none; box-shadow: none; color: var(--ds-text); font-size: 15px; font-weight: 400; }
 #toolToggle { height: auto; padding: 4px; gap: 4px; background: var(--ds-surface); border: 0; border-radius: var(--ds-radius-sm); box-shadow: var(--ds-float); }
 #toolToggle svg { width: 18px; height: 18px; }
-#toolStrip > #btnAdd { width: 48px; height: 48px; padding: 0; justify-content: center; background: var(--ds-surface); border-radius: var(--ds-radius-sm); box-shadow: var(--ds-float); }
+#toolStrip > #btnAdd { height: 48px; justify-content: center; white-space: nowrap; background: var(--ds-highlight); color: var(--ds-on-highlight); border-radius: var(--ds-radius-sm); box-shadow: var(--ds-float); }
 #btnAdd svg { width: 20px; height: 20px; stroke-width: 2.2; }
 #toolStrip > button:hover:not(:disabled), #toolToggle button:hover:not(:disabled) { background: var(--ds-highlight-low); color: var(--ds-text); }
 #toolToggle button.active, #toolToggle button.active:hover, #btnAdd.open, #toolStrip #btnAdd.open { background: var(--ds-highlight); color: var(--ds-on-highlight); }
@@ -369,12 +369,12 @@ details.sec.transform[open] > summary .chev { transform: none; }
 #btnAddDetail { height: 44px; border-radius: var(--ds-radius-sm); border-color: var(--ds-line); background: none; font-size: 15px; font-weight: 400; margin-top: 8px; }
 .swatch.on { border-color: var(--ds-highlight); }
 
-/* world: size, light direction and walls stack their label above */
-#worldSection .field:has(.tfRow), #worldSection .field:has(#lightDir), #worldSection .field:has([data-wall]) { grid-template-columns: 1fr; gap: 8px; margin-bottom: 16px; }
-#worldSection .field:has(.tfRow) > label, #worldSection .field:has(#lightDir) > label, #worldSection .field:has([data-wall]) > label { font-size: 13px; display: flex; justify-content: space-between; }
+/* Room size and light direction stack their labels above the controls. */
+#worldSection .field:has(.tfRow), #worldSection .field:has(#lightDir) { grid-template-columns: 1fr; gap: 8px; margin-bottom: 16px; }
+#worldSection .field:has(.tfRow) > label, #worldSection .field:has(#lightDir) > label { font-size: 13px; display: flex; justify-content: space-between; }
+#worldSection .tfRow { grid-template-columns: repeat(2, 1fr); }
 #worldSection .field > label .unit { color: var(--ds-text-low); }
 #worldSection h3.sub { display: none; }
-#worldSection .field:has([data-wall]) .row { display: grid; grid-template-columns: repeat(3, 1fr); }
 #worldSection .field:has(#lightShadows) > label:first-child { font-size: 13px; }
 #side .checkRow { gap: 10px; font-size: 15px; color: var(--ds-text) !important; }
 #side input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--ds-text); }

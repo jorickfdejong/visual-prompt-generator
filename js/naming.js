@@ -31,8 +31,12 @@ export const whenNamed = () => (cur ? new Promise((r) => idle.push(r)) : Promise
 
 const noun = (o) => (o.type === 'mannequin' ? 'doll' : TYPES[o.type]?.baseName || 'object');
 // why this is not a name of their own ('' = it is one)
-function problem(raw) {
+function problem(raw, o) {
   const id = camel(raw);
+  if (TYPES[o.type]?.geometry) {
+    if (!raw.trim()) return 'Describe what this shape represents to continue';
+    if (!id) return 'Use letters or numbers to describe the shape';
+  }
   if (!raw.trim()) return HINT;
   if (!id) return 'Use letters or numbers in the name';
   const auto = Object.values(TYPES).some((t) => new RegExp('^' + t.baseName + '\\d+$', 'i').test(id));
@@ -56,10 +60,13 @@ function next() {
   gate.id = 'nameGate'; box.id = 'nameBox';
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
-  box.setAttribute('aria-label', `Name this ${noun(o)}`);
-  box.innerHTML = `<label for="nameBoxInput">Name in the prompt<span class="req" aria-hidden="true">*</span></label><input aria-required="true" id="nameBoxInput" type="text" maxlength="40" spellcheck="false" autocomplete="off" aria-describedby="nameMsg"><p id="nameMsg" role="status"></p>
+  const type = TYPES[o.type];
+  const label = type?.geometry ? 'What does it represent?' : 'Name in the prompt';
+  box.setAttribute('aria-label', type?.geometry ? label : `Name this ${noun(o)}`);
+  box.innerHTML = `<label for="nameBoxInput">${label}<span class="req" aria-hidden="true">*</span></label><input aria-required="true" id="nameBoxInput" type="text" maxlength="40" spellcheck="false" autocomplete="off" aria-describedby="nameMsg"><p id="nameMsg" role="status"></p>
     <div><button type="button" class="nameRemove"></button><button type="button" class="nameOk primary">OK</button></div>`;
   const input = box.querySelector('input'), msg = box.querySelector('p');
+  if (type?.geometry) input.placeholder = type.fields.find((f) => f.asNoun).placeholder;
   Object.assign(cur, { gate, box, input, msg });
   box.querySelector('.nameRemove').textContent = opts.removeLabel || 'Remove object';
   box.querySelector('.nameRemove').onclick = () => finish(false);
@@ -76,8 +83,8 @@ function next() {
 }
 const allowed = (el) => !!el?.closest?.('#nameBox');
 function refuse() {
-  const { box, input, msg } = cur;
-  msg.textContent = problem(input.value) || 'Press Enter to use this name';
+  const { box, input, msg, o } = cur;
+  msg.textContent = problem(input.value, o) || (TYPES[o.type]?.geometry ? 'Press Enter to apply' : 'Press Enter to use this name');
   box.classList.add('bad');
   box.classList.remove('shake');
   void box.offsetWidth;   // restarts the animation
@@ -85,7 +92,7 @@ function refuse() {
   input.focus();
 }
 function submit() {
-  if (problem(cur.input.value)) refuse(); else finish(true);
+  if (problem(cur.input.value, cur.o)) refuse(); else finish(true);
 }
 function finish(keep) {
   const { o, opts, input, gate, box, done } = cur, there = alive(cur);

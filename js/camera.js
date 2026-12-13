@@ -12,20 +12,26 @@ import { markDirty } from './prompt-panel.js';
 export const shotCam = new THREE.PerspectiveCamera(40, 16 / 9, 0.05, 300);
 scene.add(shotCam);
 export const camModel = new THREE.Group();
+const cameraBodyMaterial = new THREE.MeshStandardMaterial({ color: '#fe7fc9', roughness: .6 });
+const cameraLensMaterial = new THREE.MeshStandardMaterial({ color: '#fe7fc9', roughness: .4 });
+const frustumMaterial = new THREE.LineBasicMaterial({ color: '#fe7fc9' });
 {
-  const dark = new THREE.MeshStandardMaterial({ color: '#2c3036', roughness: .6 });
-  const blue = new THREE.MeshStandardMaterial({ color: '#4ba3f0', roughness: .4 });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.2), dark);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.2), cameraBodyMaterial);
   body.position.z = 0.12;
-  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 20), blue);
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 20), cameraLensMaterial);
   lens.rotation.x = Math.PI / 2;
   lens.position.z = -0.03;
-  const top = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 0.08), dark);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 0.08), cameraBodyMaterial);
   top.position.set(0, 0.11, 0.12);
   camModel.add(body, lens, top);
   camModel.children.forEach((m) => { m.userData.isCamera = true; });
 }
 shotCam.add(camModel);
+export function setCameraColor(color) {
+  cameraBodyMaterial.color.set(color);
+  cameraLensMaterial.color.copy(cameraBodyMaterial.color).multiplyScalar(.7);
+  frustumMaterial.color.copy(cameraBodyMaterial.color);
+}
 export let frustum = null;
 export function rebuildFrustum() {
   if (frustum) { shotCam.remove(frustum); frustum.geometry.dispose(); }
@@ -33,7 +39,7 @@ export function rebuildFrustum() {
   const c = [[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => new THREE.Vector3(x, y, -d));
   const pts = [];
   c.forEach((p, i) => { pts.push(new THREE.Vector3(), p, p, c[(i + 1) % 4]); });
-  frustum = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#4ba3f0' }));
+  frustum = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), frustumMaterial);
   shotCam.add(frustum);
   setHelper(camModel);
   setHelper(frustum);

@@ -90,6 +90,14 @@ const createHouse = maker((add, light) => {
 
 const geometry = (make, y = 0.5) => maker((add, light) => { add(make(), light, 0, y, 0); });
 const LINE_RADIUS = 0.02;
+const GEOMETRY_EXAMPLES = {
+  cube: 'table',
+  ball: 'ball',
+  cylinder: 'soda can',
+  pyramid: 'pyramid-shaped roof',
+  cone: 'mountain',
+  line: 'flagpole',
+};
 
 const FIELDS = [
   { key: 'subject', label: 'Represents', type: 'text', placeholder: 'e.g. flower pot', asNoun: true },
@@ -124,7 +132,9 @@ export function propTypes(camel) {
     scaleRange: [0.1, 10],
     height: () => h,
     symmetry,
-    fields: FIELDS,
+    fields: group === 'geometry'
+      ? [{ ...FIELDS[0], placeholder: `e.g. ${GEOMETRY_EXAMPLES[type]}` }, ...FIELDS.slice(1)]
+      : FIELDS,
     create,
     defaultDetails: () => ({ name: '', subject: '', color: '', material: '', description: '', custom: [] }),
     serializeExtra: () => ({}),

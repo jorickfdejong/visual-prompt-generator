@@ -64,10 +64,11 @@ export const DETAIL_FIELDS = [
 
 // labels describing the environment as a whole (World panel), exported as tuples and in the written prompt
 export const ENV_FIELDS = [
-  { key: 'setting', label: 'World', placeholder: 'e.g. sunny park' },
+  { key: 'setting', label: 'Location', placeholder: 'e.g. sunny park' },
   { key: 'lighting', label: 'Lighting', placeholder: 'e.g. golden hour', suffix: 'lighting' },
   { key: 'floor', label: 'Ground', placeholder: 'e.g. wet cobblestones', suffix: 'floor', optional: true },
   { key: 'background', label: 'Background', placeholder: 'e.g. snowy mountains', suffix: 'background', optional: true },
+  { key: 'lens', label: 'Camera lens', optional: true, options: ['Fisheye', 'Anamorphic', 'Ultra wide', 'Helios', 'Soft focus'] },
 ];
 export const ENV_DEFAULT = () => Object.fromEntries(ENV_FIELDS.map((f) => [f.key, '']));
 
