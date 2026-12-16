@@ -84,7 +84,7 @@ export const state = {
   notes: '',
   promptCardEdits: {},
   environment: ENV_DEFAULT(),
-  visualStyle: '',         // look of the final image (Final image panel)
+  visualStyle: 'photorealistic', // look of the final image (Final image panel)
   settings: { cell: 0.5, showNames: false, promptDefaults: 3, families: Object.fromEntries(Object.keys(FAMILIES).map((k) => [k, !FAMILIES[k].off])) },
   overrides: {},           // tupleKey -> { off?: true, rel?: string }
   custom: [],              // [{ text, off }]
