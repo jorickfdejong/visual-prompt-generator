@@ -31,10 +31,12 @@ function createCard() {
   preview.append(list, empty);
   const button = document.createElement('button');
   button.type = 'button';
-  button.textContent = 'Edit';
+  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><em>Edit</em>';
   const head = document.createElement('div');
   head.className = 'promptCardHead';
-  head.append(heading, button);
+  const icon = document.createElement('span');
+  icon.className = 'promptCardIcon';
+  head.append(icon, heading, button);
   const few = document.createElement('p');
   few.className = 'promptCardFew';
   few.textContent = 'Not very detailed yet';
@@ -49,6 +51,7 @@ function createCard() {
     const title = card.name && card.name.toLowerCase() !== card.title.toLowerCase()
       ? `${card.title} (${card.name})` : card.title;
     heading.textContent = heading.title = title;
+    if (icon.innerHTML !== card.icon) icon.innerHTML = card.icon || '';
     const lines = text.split('\n').filter((line) => line.trim());
     list.replaceChildren(...lines.map((line) => {
       const item = document.createElement('li');

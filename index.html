@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="design-system.css">
 <link rel="stylesheet" href="hints.css">
 <link rel="stylesheet" href="style-thumbs.css">
+<link rel="stylesheet" href="shot-preview.css">
 <script type="importmap">
 {
   "imports": {
@@ -146,10 +147,16 @@
         <h2 class="wizTitle">Check if all objects have the correct details</h2>
         <p class="wizIntro">Each card shows what the prompt will say about an object. Use Edit to add or fix details.</p>
       </div>
-      <section aria-label="Objects and details">
-        <div id="promptCards" class="promptCards"></div>
-      </section>
-      <p id="sparseWarning" role="status" hidden>Better names and details, better prompts</p>
+      <div class="shotRow">
+        <section aria-label="Objects and details">
+          <div id="promptCards" class="promptCards"></div>
+        </section>
+        <figure class="shotPreview">
+          <img id="checkShot" alt="The final shot, as the camera sees it">
+          <figcaption>Camera</figcaption>
+          <button type="button" id="btnEditShot" aria-label="Change the camera angle" title="Change the camera angle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><em>Edit framing</em></button>
+        </figure>
+      </div>
     </div>
     <details class="sec" id="exportShot">
     <summary><h2><span><span class="chev">▸</span> Prompt text and reference images</span></h2></summary>
@@ -249,7 +256,7 @@
     <footer class="wizNav">
       <div class="wizLeft">
         <button type="button" id="wizPrev">Back</button>
-        <button type="button" id="btnExpert" class="expertToggle" aria-expanded="false">Expert mode</button>
+        <button type="button" id="btnExpert" class="expertToggle" aria-expanded="false">Show full prompt</button>
       </div>
       <span id="wizCount" class="hint">Step 1 of 5</span>
       <button type="button" id="wizNext" class="primary">Next</button>

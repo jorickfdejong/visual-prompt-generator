@@ -1,0 +1,45 @@
+/* Generate prompt, Check step: object cards on the left, the final shot on the right */
+:root { --shot-text-mid: #48494a;      /* color/text/base/mid */
+  --shot-text-brand: #f83ca4;           /* color/text/base/brand/default */
+  --shot-icon-brand: #f83ca4; }         /* color/Icon/base/brand/default */
+:root[data-theme="dark"] { --shot-text-mid: rgba(255, 255, 255, .75); --shot-text-brand: #fe7fc9; --shot-icon-brand: #fe7fc9; }
+#exportModal .checkMain { gap: 14px; padding: 20px 0; }
+#exportModal .shotRow { display: grid; grid-template-columns: minmax(0, 503px) minmax(0, 466px); justify-content: space-between; align-items: start; gap: 16px; padding: 0 20px; margin-bottom: auto; }
+#exportModal .shotRow > section { margin: 0; padding: 0; border: 0; }
+#exportModal .shotRow .promptCards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+#exportModal .shotRow .promptCards > .promptCard { min-width: 0; }
+
+.promptCardIcon { flex: none; display: grid; place-items: center; height: 24px; margin-right: -4px; }
+.promptCardIcon .objIcon { width: 16px; height: 16px; color: var(--shot-icon-brand) !important; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.promptCard .promptCardHead h3 { flex: 1; color: var(--shot-text-brand); }
+
+.shotPreview { position: sticky; top: 16px; margin: 0; aspect-ratio: 466 / 262; border-radius: var(--ds-radius-sm); overflow: hidden; background: var(--ds-on-surface); }
+.shotPreview img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.shotPreview img:not([src]) { visibility: hidden; }
+.shotPreview figcaption { position: absolute; top: 0; left: 0; padding: 2px 8px; border-bottom-right-radius: 8px; background: var(--ds-on-surface); color: var(--ds-text); font-size: 10px; line-height: 14px; font-weight: 700; }
+#exportModal #btnEditShot { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; justify-content: center; height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 999px; background: var(--ds-surface); color: var(--ds-text); box-shadow: var(--ds-raised); font-size: 12px; font-weight: 500; }
+#btnEditShot svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* object cards: tighter corners, Edit as a text button, and the detail note as information rather than a warning */
+#exportModal .promptCard { border-radius: 12px; }
+#exportModal .promptCardHead button { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 24px; padding: 3px 6px; border: 0; border-radius: 8px; background: none; box-shadow: none; }
+#exportModal .promptCardHead button:hover { background: var(--ds-on-surface); }
+#exportModal .promptCardHead button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#exportModal .promptCard .promptCardFew { background: var(--ds-on-surface); color: var(--shot-text-mid); }
+#exportModal .promptCardFew::before { content: "i"; background: var(--ds-text-low); color: var(--ds-surface); }
+
+/* as on the building view's camera: only the pencil, the words slide out on hover (or keyboard focus) */
+#exportModal .promptCardHead button em, #btnEditShot em { font-style: normal; max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width .15s, margin .15s; }
+#exportModal .promptCard:hover .promptCardHead button em, #exportModal .promptCardHead button:focus-visible em { max-width: 70px; margin-left: 4px; }
+.shotPreview:hover #btnEditShot em, #btnEditShot:focus-visible em { max-width: 90px; margin-left: 5px; }
+
+/* more than four cards: the rest wait behind "Show more" */
+#exportModal #promptCards:not(.all) > .promptCard:nth-child(n+5) { display: none; }
+#exportModal #btnMoreCards { display: block; margin: 16px auto 0; padding: 6px 14px; border: 1px solid var(--ds-line); border-radius: 999px; background: var(--ds-surface); color: var(--shot-text-mid); box-shadow: none; font-size: 13px; font-weight: 500; }
+#exportModal #btnMoreCards[hidden] { display: none; }
+#exportModal #btnMoreCards:hover { background: var(--ds-on-surface); }
+
+@media (max-width: 900px) {
+  #exportModal .shotRow { grid-template-columns: minmax(0, 1fr); }
+  #exportModal .shotPreview { order: -1; position: relative; top: 0; }
+}

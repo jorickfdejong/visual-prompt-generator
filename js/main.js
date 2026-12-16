@@ -35,6 +35,7 @@ import './empty-hint.js';
 import './feature-hints.js';
 import './gizmo-tips.js';
 import './help-checklist.js';
+import './shot-preview.js';
 import { commitHistory, deserializeScene, loadStored, renderSceneName, serializeScene, stepHistory, undoHist } from './persistence.js';
 
 /* =====================================================================
