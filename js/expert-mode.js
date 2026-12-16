@@ -7,7 +7,7 @@ const btn = document.getElementById('btnExpert');
 function set(on) {
   page.classList.toggle('expert', on);
   btn.setAttribute('aria-expanded', String(on));
-  btn.textContent = on ? 'Hide expert mode' : 'Expert mode';
+  btn.textContent = on ? 'Hide full prompt' : 'Show full prompt';
   try { localStorage.setItem(KEY, on ? '1' : ''); } catch { /* not remembered */ }
 }
 

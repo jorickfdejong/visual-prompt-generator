@@ -107,7 +107,7 @@ function greyURL(src, type, quality) {
 }
 
 export let shotRenderer = null;
-// look: 'clay' or 'depth'
+// look: 'clay', 'depth' or 'color' (as in the building view)
 export function renderShot(look, longSide, type = 'image/png', quality) {
   const a = shotCam.aspect;
   const w = a >= 1 ? longSide : Math.round(longSide * a), h = a >= 1 ? Math.round(longSide / a) : longSide;
@@ -120,6 +120,10 @@ export function renderShot(look, longSide, type = 'image/png', quality) {
   shotRenderer.setSize(w, h, false);
   if (look === 'depth') {
     cleanRender(() => renderDepth(shotRenderer, shotCam));
+    return shotRenderer.domElement.toDataURL(type, quality);
+  }
+  if (look === 'color') {
+    cleanRender(() => shotRenderer.render(scene, shotCam));
     return shotRenderer.domElement.toDataURL(type, quality);
   }
   cleanRender(() => clayRender(() => shotRenderer.render(scene, shotCam)));
@@ -137,5 +141,5 @@ export function dataURLtoBlob(url) {
 export let previewTimer = null;
 export function schedulePreview() {
   if ($('#exportModal').hidden || previewTimer) return;
-  previewTimer = setTimeout(() => { previewTimer = null; $('#shotClay').src = renderShot('clay', 640); $('#shotDepth').src = renderShot('depth', 640); }, 120);
+  previewTimer = setTimeout(() => { previewTimer = null; $('#shotClay').src = renderShot('clay', 960); $('#checkShot').src = renderShot('color', 960); $('#shotDepth').src = renderShot('depth', 640); }, 120);
 }

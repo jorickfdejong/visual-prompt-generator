@@ -14,6 +14,7 @@ import { envComplete, showEnvWarning } from './env-check.js';
 import { dollsComplete, markUnfinished, showDollWarning } from './doll-check.js';
 import { detailCount } from './details.js';
 import { TYPES } from './types.js';
+import { cardIcon } from './shot-preview.js';
 
 /* =====================================================================
    EXPORT MODAL
@@ -48,8 +49,7 @@ function isSparse(card) {
   return detailCount(o) < (TYPES[o.type].fields || []).filter((f) => !f.asNoun).length / 2;
 }
 export function refreshPromptCards() {
-  const cards = promptCards().map((card) => ({ ...card, sparse: isSparse(card) }));
-  $('#sparseWarning').hidden = !cards.some((card) => card.sparse);
+  const cards = promptCards().map((card) => ({ ...card, sparse: isSparse(card), icon: cardIcon(card) }));
   renderPromptCards($('#promptCards'), cards, state.promptCardEdits);
 }
 let shownPrompt = null;
