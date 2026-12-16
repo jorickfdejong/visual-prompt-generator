@@ -263,7 +263,8 @@ html, body, #center { background: var(--ds-viewport); }
 #toolStrip > #btnAdd { height: 48px; justify-content: center; white-space: nowrap; background: var(--ds-highlight); color: var(--ds-on-highlight); border-radius: var(--ds-radius-sm); box-shadow: var(--ds-float); }
 #btnAdd svg { width: 20px; height: 20px; stroke-width: 2.2; }
 #toolStrip > button:hover:not(:disabled), #toolToggle button:hover:not(:disabled) { background: var(--ds-highlight-low); color: var(--ds-text); }
-#toolToggle button.active, #toolToggle button.active:hover, #btnAdd.open, #toolStrip #btnAdd.open { background: var(--ds-highlight); color: var(--ds-on-highlight); }
+#toolToggle button.active, #toolToggle button.active:hover { background: var(--ds-selected); color: var(--ds-on-selected); }
+#btnAdd.open, #toolStrip #btnAdd.open { background: var(--ds-highlight); color: var(--ds-on-highlight); }
 #toolStrip #addDrop button { height: auto; }
 #addDrop { bottom: 56px; }
 
@@ -1002,7 +1003,8 @@ html[data-theme=dark] :hover::-webkit-scrollbar-thumb:hover { background-color: 
 
 /* hover states for controls that had none (or one that matched their resting look) */
 #fileMenu #btnFileIcon:hover { background: var(--ds-highlight-low); }
-#btnHelp:hover, #toolStrip #btnAdd:not(.open):hover { background: var(--ds-highlight-low); }
+#btnHelp:hover { background: var(--ds-highlight-low); }
+#toolStrip #btnAdd:not(.open):hover { background: var(--ds-highlight); filter: brightness(1.06); }  /* same hover as Generate prompt */
 #editSide #btnEditPosture.postureStart:hover { background: color-mix(in srgb, var(--ds-highlight) 30%, var(--ds-surface)); border-color: #f83ca4; }
 #objectList button.icon.eye:hover, :is(#objectList, #camRow) button.icon.lock:hover { background: var(--ds-on-surface); border-color: transparent; }
 html[data-theme=dark] #objectList button.icon.eye:hover, html[data-theme=dark] :is(#objectList, #camRow) button.icon.lock:hover { background: rgba(255, 255, 255, .12); }
