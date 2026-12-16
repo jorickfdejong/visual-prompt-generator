@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="placement.css">
 <link rel="stylesheet" href="design-system.css">
 <link rel="stylesheet" href="hints.css">
+<link rel="stylesheet" href="style-thumbs.css">
 <script type="importmap">
 {
   "imports": {
@@ -105,16 +106,22 @@
     <section id="imageSection">
       <h2>Details</h2>
       <p class="hint detailsHint">Anything you fill in is added to the prompt. Fields marked <span class="req" aria-hidden="true">*</span> are required.</p>
-      <div class="field">
-        <label for="visualStyle">Visual style<span class="req" aria-hidden="true">*</span></label>
-        <select id="visualStyle" aria-required="true">
+      <div class="field styleField">
+        <label id="visualStyleLabel" for="visualStyle">Visual style<span class="req" aria-hidden="true">*</span></label>
+        <select id="visualStyle" aria-required="true" tabindex="-1">
           <option value="" disabled selected>Choose a style</option>
           <option value="photorealistic">Photorealistic</option>
           <option value="anime">Anime</option>
-          <option value="digital illustration">Digital illustration</option>
-          <option value="black and white">Black and white</option>
-          <option value="cartoon">Cartoon</option>
+          <option value="pixel art">Pixel art</option>
+          <option value="impressionist">Impressionist</option>
+          <option value="wax crayon">Wax crayon</option>
+          <option value="illustration">Illustration</option>
+          <option value="watercolor">Watercolor</option>
+          <option value="3d character">3D character</option>
+          <option value="oil painting">Oil painting</option>
+          <option value="comic art">Comic art</option>
         </select>
+        <div id="styleThumbs" role="radiogroup" aria-labelledby="visualStyleLabel" aria-required="true"></div>
       </div>
       <div id="envDetails"></div>
     </section>

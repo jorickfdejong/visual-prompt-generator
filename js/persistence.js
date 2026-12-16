@@ -67,7 +67,7 @@ export function deserializeScene(s) {
   delete state.settings.snap;   // the snap setting no longer exists
   delete state.settings.reference;   // both reference images are always exported now
   state.environment = { ...ENV_DEFAULT(), ...(s.environment || {}) };
-  state.visualStyle = s.visualStyle ?? state.environment.visualStyle ?? '';
+  state.visualStyle = s.visualStyle || state.environment.visualStyle || 'photorealistic';
   delete state.environment.visualStyle;   // it was an environment label for a short while
   // size relations were called larger / smaller / sameSize
   const RENAMED = { larger: 'taller', smaller: 'shorter', sameSize: 'sameHeight' };
