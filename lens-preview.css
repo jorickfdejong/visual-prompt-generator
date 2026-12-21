@@ -1,0 +1,30 @@
+/* Camera lens look over the camera preview (js/lens-preview.js) */
+.lensLayer { position: absolute; inset: 0; pointer-events: none; }
+.lensLayer[hidden] { display: none; }
+.lensCamView { position: fixed; z-index: 1; }
+#inset > span, #inset > button { z-index: 1; }
+
+/* fisheye: the picture fades to black in a circle */
+.lensLayer[data-lens="fisheye"] { background: radial-gradient(circle farthest-side, transparent 78%, rgba(0, 0, 0, .75) 94%, #000 100%); }
+
+/* ultra wide: a light darkening at the corners */
+.lensLayer[data-lens="ultrawide"] { background: radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, .35) 100%); }
+
+/* anamorphic: black cinema bars (2.39:1) and a thin blue streak of light */
+.lensLayer[data-lens="anamorphic"] {
+  background:
+    linear-gradient(#000, #000) top / 100% var(--lens-bar) no-repeat,
+    linear-gradient(#000, #000) bottom / 100% var(--lens-bar) no-repeat,
+    linear-gradient(90deg, transparent 5%, rgba(110, 170, 255, .35) 50%, transparent 95%) center / 100% 2px no-repeat;
+}
+
+/* soft focus: a dreamy glow over the whole shot */
+.lensLayer[data-lens="softfocus"] { backdrop-filter: blur(1.5px) brightness(1.08) contrast(.92); background: rgba(255, 255, 255, .06); }
+
+/* Helios: sharp in the middle, swirly blur and a dark edge around it */
+.lensLayer[data-lens="helios"] {
+  backdrop-filter: blur(3px);
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 35%, #000 80%);
+  mask-image: radial-gradient(ellipse at center, transparent 35%, #000 80%);
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, .35) 100%);
+}

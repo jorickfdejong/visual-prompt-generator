@@ -397,7 +397,11 @@ function environmentSentences(g) {
     const where = PREP.test(s) ? s : 'in ' + (/^[A-Z]/.test(s) ? s : art(s));
     out.push([refEnv('The scene'), ' is set ' + where + '.']);
   }
-  for (const [k, v] of Object.entries(e)) if (!['setting', 'lighting'].includes(k)) out.push([refEnv('The ' + k), ' is ' + v + '.']);
+  for (const [k, v] of Object.entries(e)) if (!['setting', 'lighting', 'lens'].includes(k)) out.push([refEnv('The ' + k), ' is ' + v + '.']);
+  if (e.lens) {
+    const lens = /^helios/i.test(e.lens) ? e.lens.trim() : e.lens.trim().toLowerCase();   // Helios is a name
+    out.push([refEnv('The shot'), ' is taken with ' + art(lens) + (/\blens$/i.test(lens) ? '' : ' lens') + '.']);
+  }
   return out;
 }
 

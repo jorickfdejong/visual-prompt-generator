@@ -1,22 +1,16 @@
-/* Visual style picker: thumbnails that drive the (visually hidden) #visualStyle select */
+/* Visual style picker: one grid of style cards (picture + name, then Custom) that drives the (visually hidden) #visualStyle select */
 #imageSection .field.styleField { grid-template-columns: 1fr; gap: 8px; position: relative; }
 #side #visualStyle { position: absolute; width: 1px; height: 1px; padding: 0; opacity: 0; pointer-events: none; }
-#styleThumbs { min-width: 0; }
-.styleTrack { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
-.styleTrack::-webkit-scrollbar { display: none; }
-.stylePage { flex: 0 0 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-content: start; padding: 3px; scroll-snap-align: start; }
-/* page dots, from Figma "Carousel" (MDD_Doll-house 203:7303): 6px dots, 16px pill for the current page, 8px apart */
-.styleDots { display: flex; justify-content: center; }
-#styleThumbs .styleDots button { display: flex; padding: 9px 4px; border: 0; background: none; box-shadow: none; min-height: 0; cursor: pointer; }
-#styleThumbs .styleDots button::before { content: ''; width: 6px; height: 6px; border-radius: 999px; background: var(--ds-line); transition: width .15s; }
-#styleThumbs .styleDots button[aria-current="true"]::before { width: 16px; background: var(--ds-text); }
-.styleThumb { position: relative; display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
-.styleThumb input { position: absolute; opacity: 0; pointer-events: none; }
-.styleThumb .pic { display: block; aspect-ratio: 1; overflow: hidden; border: 2px solid transparent; border-radius: var(--ds-radius-sm); background: var(--ds-field); }
+#styleThumbs { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.styleList { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; padding: 2px; }
+.styleThumb { position: relative; display: flex; flex-direction: column; gap: 3px; cursor: pointer; }
+.styleThumb input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
+.styleThumb .pic { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border: 2px solid transparent; border-radius: var(--ds-radius-sm); background: var(--ds-field); color: var(--ds-text-low); font-size: 20px; }
 .styleThumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.styleThumb .name { font-size: 12px; line-height: 1.25; text-align: center; color: var(--ds-text-low); }
+.styleThumb .name { font-size: 11px; line-height: 1.2; text-align: center; color: var(--ds-text-low); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .styleThumb:hover .pic { border-color: var(--ds-text-low); }
 .styleThumb input:checked ~ .pic { border-color: var(--ds-highlight); }
 .styleThumb input:checked ~ .name { color: var(--ds-text); font-weight: 600; }
 .styleThumb input:focus-visible ~ .pic { outline: 2px solid var(--ds-text); outline-offset: 1px; }
+.styleCustomText[hidden] { display: none; }
 #imageSection .field.env-missing #styleThumbs { outline: 1px solid var(--ds-danger); outline-offset: 4px; border-radius: var(--ds-radius-sm); }

@@ -136,8 +136,6 @@ h3.sub, .tfLabel { font-weight: 600; }
 }
 #toast { border-radius: var(--ds-radius-round); padding: 8px 16px; }
 body.camview #camHint { color: var(--ds-text); }
-/* while framing the shot the sidebar cannot be used (inert, js/camera.js) */
-body.camview #side { opacity: .4; pointer-events: none; user-select: none; transition: opacity .15s; }
 
 /* dropdown menus */
 #fileDrop, #addDrop { background: var(--ds-surface); border-color: var(--ds-line); border-radius: var(--ds-radius-md); box-shadow: var(--ds-float); padding: 6px; }
