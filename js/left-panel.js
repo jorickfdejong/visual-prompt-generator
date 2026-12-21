@@ -308,7 +308,7 @@ export function renderWorldPanel() {
     const id = `env-${f.key}`;
     const value = state.environment[f.key] || '';
     const control = f.options
-      ? `<select id="${id}" data-env="${f.key}"><option value="">Default</option>${f.options.map((option) => `<option value="${esc(option)}" ${option === value ? 'selected' : ''}>${esc(option)}</option>`).join('')}</select>`
+      ? `<select id="${id}" ${f.optional ? '' : 'aria-required="true"'} data-env="${f.key}">${f.optional ? '<option value="">Default</option>' : `<option value="" disabled ${value ? '' : 'selected'}>Choose…</option>`}${f.options.map((option) => `<option value="${esc(option)}" ${option === value ? 'selected' : ''}>${esc(option)}</option>`).join('')}${f.custom ? `<option data-custom value="${f.options.includes(value) ? '' : esc(value)}" ${value && !f.options.includes(value) ? 'selected' : ''}>Custom…</option>` : ''}</select>`
       : `<input id="${id}" type="text" ${f.optional ? '' : 'aria-required="true"'} data-env="${f.key}" value="${esc(value)}" placeholder="${esc(f.placeholder || '')}">`;
     return `<div class="field"><label for="${id}">${f.label}${f.optional ? '' : REQ}</label>${control}</div>`;
   }).join('');

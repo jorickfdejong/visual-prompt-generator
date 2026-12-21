@@ -5,6 +5,8 @@ import { blenderControls, floor, orbit, renderer, scene, setHelper, detachGizmo 
 import { exitEdit, selectCamera, selectMany, selectObject, updateModeBadge } from './selection.js';
 import { layoutInset } from './rendering.js';
 import { markDirty } from './prompt-panel.js';
+import { showTab } from './side-tabs.js';
+import { lensFocal } from './lens-preview.js';
 
 /* =====================================================================
    SHOT CAMERA
@@ -46,7 +48,7 @@ export function rebuildFrustum() {
 }
 export function applyCamera() {
   shotCam.aspect = ASPECTS[state.camera.aspect];
-  shotCam.setFocalLength(state.camera.focal);
+  shotCam.setFocalLength(lensFocal(state.camera.focal));   // a Fisheye or Ultra wide lens detail can widen it
   shotCam.updateProjectionMatrix();
   rebuildFrustum();
   layoutInset();
@@ -68,7 +70,7 @@ export function enterCameraView() {
   if (state.mode === 'edit') exitEdit();
   state.cameraView = true;
   document.body.classList.add('camview');
-  $('#side').inert = true;   // the sidebar waits while framing the shot (dimmed in design-system.css)
+  showTab('env');   // framing the shot goes with the environment details, which stay usable
   detachGizmo();
   orbit.enabled = false;
   // read the direction BEFORE creating the controls: their constructor re-aims the camera at (0,0,0)
@@ -92,10 +94,11 @@ export function enterCameraView() {
   pilot.addEventListener('change', () => markDirty());
   updateModeBadge();
 }
+// the Objects tab belongs to the editor: opening it while framing the shot goes back there
+$('#tabScene').addEventListener('click', () => { if (state.cameraView) exitCameraView(); });
 export function exitCameraView() {
   state.cameraView = false;
   document.body.classList.remove('camview');
-  $('#side').inert = false;
   pilot?.dispose(); pilot = null;
   orbit.enabled = true;
   if (state.selected?.kind === 'camera') selectCamera();
