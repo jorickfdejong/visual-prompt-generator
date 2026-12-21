@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { $, ASPECTS, state } from './state.js';
 import { renderDepth } from './depth-map.js';
+import { drawWithLens } from './lens-effects.js';
 import { wallGroup } from './room.js';
 import { editCam, floor, hemi, gizmo, renderer, scene, vp } from './scene.js';
 import { shotCam } from './camera.js';
@@ -117,16 +118,17 @@ export function renderShot(look, longSide, type = 'image/png', quality) {
     shotRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
     shotRenderer.setPixelRatio(1);
   }
-  shotRenderer.setSize(w, h, false);
+  // the Camera lens detail is applied here (lens-effects.js): fully on the colour image, only its shape on the others
+  const depth = () => cleanRender(() => renderDepth(shotRenderer, shotCam));
   if (look === 'depth') {
-    cleanRender(() => renderDepth(shotRenderer, shotCam));
+    drawWithLens(shotRenderer, w, h, false, depth);
     return shotRenderer.domElement.toDataURL(type, quality);
   }
   if (look === 'color') {
-    cleanRender(() => shotRenderer.render(scene, shotCam));
+    drawWithLens(shotRenderer, w, h, true, () => cleanRender(() => shotRenderer.render(scene, shotCam)), depth);
     return shotRenderer.domElement.toDataURL(type, quality);
   }
-  cleanRender(() => clayRender(() => shotRenderer.render(scene, shotCam)));
+  drawWithLens(shotRenderer, w, h, false, () => cleanRender(() => clayRender(() => shotRenderer.render(scene, shotCam))));
   return greyURL(shotRenderer.domElement, type, quality);
 }
 export const takeScreenshot = (look) => renderShot(look, 1024);

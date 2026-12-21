@@ -4,9 +4,9 @@ import { applyCamera, shotCam } from './camera.js';
 
 /* =====================================================================
    LENS PREVIEW — the "Camera lens" detail (Environment tab) shows in the camera preview.
-   Fisheye and Ultra wide widen the view (camera.js, lensFocal); the rest is a see-through layer
-   over the shot: a round fisheye edge, anamorphic cinema bars, a soft-focus glow, Helios swirl at the edges.
-   The layer only shows on screen; the reference image itself only gets the wider view.
+   Fisheye and Ultra wide widen the view and Helios makes it 58 mm (camera.js, lensFocal); the rest is a
+   light see-through hint over the shot, so the framing is right: anamorphic cinema bars,
+   darker edges. The real look (bent lines, streaks, swirl, glow) is made on the final images, in lens-effects.js.
    ===================================================================== */
 const inset = document.getElementById('inset');
 const LOOKS = ['fisheye', 'anamorphic', 'helios', 'softfocus', 'ultrawide'];
@@ -54,8 +54,12 @@ function update() {
 }
 requestAnimationFrame(update);
 
-// the focal length the camera uses: Fisheye and Ultra wide take over when the set lens is longer
-const LENS_FOCAL = { fisheye: 8, ultrawide: 14 };
+// the focal length the camera uses: Fisheye and Ultra wide take over when the set lens is longer;
+// a Helios 44 only exists as a 58 mm lens
+const LENS_FOCAL = { fisheye: 12, ultrawide: 14 };   // fisheye: 12 mm at the corners, the middle looks like about 20 mm
 export function lensFocal(focal) {
+  if (lookOf() === 'helios') return 58;
   return Math.min(focal, LENS_FOCAL[lookOf()] ?? Infinity);
 }
+// the chosen lens look ('fisheye', 'anamorphic', …), used for the final images (lens-effects.js)
+export const lensLook = () => (LOOKS.includes(lookOf()) ? lookOf() : '');

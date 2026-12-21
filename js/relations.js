@@ -217,7 +217,7 @@ export function computeTuples() {
   else shot = maxFrac < 0.2 ? 'extremeWideShot' : maxFrac < 0.45 ? 'wideShot' : maxFrac < 1.15 ? 'fullShot' : maxFrac < 2.2 ? 'mediumShot' : 'closeUp';
   push([shot, 'camera'], 'camera');
   push([pitch < -60 ? 'birdsEyeView' : pitch < -12 ? 'highAngle' : pitch > 8 ? 'lowAngle' : 'eyeLevel', 'camera'], 'camera');
-  push([state.camera.focal + 'mmLens', 'camera'], 'camera');
+  push([Math.round(shotCam.getFocalLength()) + 'mmLens', 'camera'], 'camera');   // the lens detail can change it (lensFocal)
   push([state.camera.aspect, 'camera'], 'camera');
   return out;
 }
